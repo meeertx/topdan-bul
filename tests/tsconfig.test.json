@@ -1,0 +1,23 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "jsx": "react-jsx",
+    "outDir": "./.dist",
+    "rootDir": ".."
+  },
+  "include": [
+    "./unit.test.ts",
+    "../lib/utils.ts",
+    "../lib/constants.ts",
+    "../lib/validations.ts",
+    "../lib/rate-limit.ts",
+    "../emails/WelcomeEmail.tsx",
+    "../emails/NewRfqNotificationEmail.tsx",
+    "../emails/NewOfferReceivedEmail.tsx",
+    "../emails/OfferAcceptedEmail.tsx"
+  ],
+  "exclude": ["../node_modules", "./.dist"]
+}

@@ -50,6 +50,8 @@ export function SortSelect({
         <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 shrink-0" />
       )}
       <select
+        id={`sort-${paramName}`}
+        name={paramName}
         aria-label={ariaLabel}
         value={currentValue}
         disabled={isPending}

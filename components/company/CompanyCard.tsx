@@ -20,6 +20,7 @@ export interface CompanyCardProps {
   company: CompanyWithSpecialties;
   isFavorited?: boolean;
   isAuthenticated?: boolean;
+  priority?: boolean;
   className?: string;
 }
 
@@ -27,6 +28,7 @@ export function CompanyCard({
   company,
   isFavorited = false,
   isAuthenticated = false,
+  priority = false,
   className,
 }: CompanyCardProps) {
   const typeMeta = COMPANY_TYPES.find((t) => t.value === company.company_type);
@@ -49,12 +51,16 @@ export function CompanyCard({
     >
       {/* Üst Kapak Görseli */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-        <Link href={`/firma/${company.slug}`} className="block h-full w-full">
+        <Link
+          href={`/firma/${company.slug}`}
+          className="relative block h-full w-full"
+        >
           {company.cover_image_url ? (
             <Image
               src={company.cover_image_url}
               alt={company.name}
               fill
+              priority={priority}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />

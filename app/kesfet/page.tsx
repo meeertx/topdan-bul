@@ -420,12 +420,13 @@ export default async function KesfetPage({ searchParams }: KesfetPageProps) {
           ) : (
             <>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {paginatedCompanies.map((company) => (
+                {paginatedCompanies.map((company, idx) => (
                   <CompanyCard
                     key={company.id}
                     company={company}
                     isFavorited={favoriteIds.has(company.id)}
                     isAuthenticated={isAuthenticated}
+                    priority={idx < 3}
                   />
                 ))}
               </div>

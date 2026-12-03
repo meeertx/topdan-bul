@@ -288,7 +288,7 @@ function KayitFormContent() {
                   >
                     KVKK Aydınlatma Metni
                   </Link>
-                  ’ni ve{' '}
+                  {"’ni ve "}
                   <Link
                     href="/kullanim-kosullari"
                     target="_blank"
@@ -296,7 +296,7 @@ function KayitFormContent() {
                   >
                     Kullanım Koşulları
                   </Link>
-                  ’nı okudum, onaylıyorum. *
+                  {"’nı okudum, onaylıyorum. *"}
                 </span>
               </label>
               {errors.accept_terms && (

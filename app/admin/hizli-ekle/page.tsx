@@ -614,13 +614,17 @@ export default function AdminHizliEklePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
+              id="admin-neighborhood"
               type="text"
+              aria-label="Mahalle"
               placeholder="Mahalle (ör: Mehmet Nesih Özmen Mah.)"
               {...register('neighborhood')}
               className="b2b-input"
             />
             <input
+              id="admin-full-address"
               type="text"
+              aria-label="Açık adres"
               placeholder="Sokak / Bina No / Kat"
               {...register('full_address')}
               className="b2b-input"
@@ -780,8 +784,12 @@ export default function AdminHizliEklePage() {
 
         {/* Onaylı / Öne Çıkan Seçenekleri */}
         <div className="flex flex-wrap items-center gap-6 pt-1">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-navy">
+          <label
+            htmlFor="admin-verified"
+            className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-navy"
+          >
             <input
+              id="admin-verified"
               type="checkbox"
               {...register('is_verified')}
               className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
@@ -790,8 +798,12 @@ export default function AdminHizliEklePage() {
             Saha Onaylı Firma (is_verified)
           </label>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-navy">
+          <label
+            htmlFor="admin-featured"
+            className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-navy"
+          >
             <input
+              id="admin-featured"
               type="checkbox"
               {...register('is_featured')}
               className="h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"

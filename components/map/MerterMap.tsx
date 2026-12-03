@@ -85,9 +85,31 @@ export function MerterMap({
       }).addTo(mapInstance);
 
       const boundsPoints: Array<[number, number]> = [];
+      const placedCoords: Array<[number, number]> = [];
 
       for (const company of validCompanies) {
-        boundsPoints.push([company.latitude, company.longitude]);
+        let markerLat = company.latitude;
+        let markerLng = company.longitude;
+
+        // Çok yakın koordinatlı Merter pinlerinin üst üste binmesini önleyen hafif dairesel ayrıştırma
+        if (!singleFocus) {
+          let nearbyIndex = 0;
+          for (const [pLat, pLng] of placedCoords) {
+            const dist = Math.hypot(markerLat - pLat, markerLng - pLng);
+            if (dist < 0.0045) {
+              nearbyIndex += 1;
+            }
+          }
+          if (nearbyIndex > 0) {
+            const angle = (nearbyIndex * 2 * Math.PI) / 6;
+            const radius = 0.0028 * Math.ceil(nearbyIndex / 6);
+            markerLat = Number((markerLat + Math.sin(angle) * radius).toFixed(6));
+            markerLng = Number((markerLng + Math.cos(angle) * radius * 1.25).toFixed(6));
+          }
+        }
+
+        placedCoords.push([markerLat, markerLng]);
+        boundsPoints.push([markerLat, markerLng]);
 
         const fillColor = company.is_verified ? '#2563EB' : '#1E3A8A';
         const ringColor =
@@ -146,7 +168,7 @@ export function MerterMap({
           </div>
         `;
 
-        L.marker([company.latitude, company.longitude], { icon })
+        L.marker([markerLat, markerLng], { icon })
           .addTo(mapInstance)
           .bindPopup(popupHtml);
       }

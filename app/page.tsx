@@ -260,12 +260,13 @@ export default async function HomePage() {
 
           {companies.length > 0 ? (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {companies.map((company) => (
+              {companies.map((company, idx) => (
                 <CompanyCard
                   key={company.id}
                   company={company}
                   isFavorited={favoriteIds.has(company.id)}
                   isAuthenticated={isAuthenticated}
+                  priority={idx < 3}
                 />
               ))}
             </div>

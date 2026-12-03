@@ -96,6 +96,7 @@ export function FilterSidebar({ totalResults }: FilterSidebarProps) {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             id="filter-q"
+            name="q"
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
@@ -126,12 +127,17 @@ export function FilterSidebar({ totalResults }: FilterSidebarProps) {
 
       {/* Sadece Onaylı Firmalar */}
       <div className="rounded-xl border border-blue-100 bg-brand-soft/60 p-3.5">
-        <label className="flex cursor-pointer items-center justify-between gap-3">
+        <label
+          htmlFor="filter-verified"
+          className="flex cursor-pointer items-center justify-between gap-3"
+        >
           <span className="flex items-center gap-2 text-sm font-semibold text-brand-corporate">
             <BadgeCheck className="h-4 w-4 text-[#0284C7]" />
             Sadece Onaylı Firmalar
           </span>
           <input
+            id="filter-verified"
+            name="verified"
             type="checkbox"
             checked={currentVerified}
             onChange={(e) =>
@@ -189,6 +195,7 @@ export function FilterSidebar({ totalResults }: FilterSidebarProps) {
         </label>
         <select
           id="filter-category"
+          name="category"
           value={currentCategory}
           onChange={(e) => updateParam('category', e.target.value || null)}
           className="b2b-input"
@@ -209,6 +216,7 @@ export function FilterSidebar({ totalResults }: FilterSidebarProps) {
         </label>
         <select
           id="filter-moq"
+          name="maxMoq"
           value={String(currentMaxMoq)}
           onChange={(e) => updateParam('maxMoq', e.target.value)}
           className="b2b-input"

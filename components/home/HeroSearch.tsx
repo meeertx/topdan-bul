@@ -27,6 +27,7 @@ export function HeroSearch() {
     if (district) params.set('district', district);
 
     const qs = params.toString();
+    window.dispatchEvent(new Event('topdanbul:nav-start'));
     router.push(qs ? `/kesfet?${qs}` : '/kesfet');
   }
 
@@ -38,10 +39,13 @@ export function HeroSearch() {
       >
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
           {/* Arama Kelimesi */}
-          <div className="relative sm:col-span-5">
+          <div className="relative sm:col-span-4">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+              id="hero-q"
+              name="q"
               type="text"
+              aria-label="Ürün veya firma ara"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Oversize t-shirt, 3 iplik hoodie, denim..."
@@ -53,6 +57,8 @@ export function HeroSearch() {
           <div className="relative sm:col-span-3">
             <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <select
+              id="hero-type"
+              name="type"
               value={companyType}
               onChange={(e) => setCompanyType(e.target.value)}
               aria-label="Firma Tipi"
@@ -68,13 +74,15 @@ export function HeroSearch() {
           </div>
 
           {/* Bölge */}
-          <div className="relative sm:col-span-2">
+          <div className="relative sm:col-span-3">
             <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <select
+              id="hero-district"
+              name="district"
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
               aria-label="İstanbul Bölgesi"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-9 pr-2 text-sm font-medium text-brand-navy focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-9 pr-3 text-sm font-medium text-brand-navy focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             >
               <option value="">Tüm Semtler</option>
               {ISTANBUL_DISTRICTS.map((dist) => (
@@ -107,7 +115,10 @@ export function HeroSearch() {
           <button
             key={item.label}
             type="button"
-            onClick={() => router.push(item.href)}
+            onClick={() => {
+              window.dispatchEvent(new Event('topdanbul:nav-start'));
+              router.push(item.href);
+            }}
             className="rounded-full border border-blue-400/30 bg-white/10 px-3 py-1 text-xs font-semibold text-blue-50 backdrop-blur-sm transition-colors hover:bg-white/20"
           >
             {item.label}

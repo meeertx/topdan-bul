@@ -87,9 +87,25 @@ export function PhoneRevealButton({
   const formatted = formatPhoneDisplay(phoneNumber);
   const telHref = `tel:+${formatTurkishPhoneTo90(phoneNumber)}`;
 
+  React.useEffect(() => {
+    function handlePeerReveal(event: Event) {
+      const custom = event as CustomEvent<{ companyId?: string }>;
+      if (custom.detail?.companyId === companyId) {
+        setRevealed(true);
+      }
+    }
+    window.addEventListener('topdanbul:phone-revealed', handlePeerReveal);
+    return () => {
+      window.removeEventListener('topdanbul:phone-revealed', handlePeerReveal);
+    };
+  }, [companyId]);
+
   function handleReveal() {
     if (!revealed) {
       setRevealed(true);
+      window.dispatchEvent(
+        new CustomEvent('topdanbul:phone-revealed', { detail: { companyId } })
+      );
       void trackInteractionAction({
         company_id: companyId,
         interaction_type: 'phone_click',

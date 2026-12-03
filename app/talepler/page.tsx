@@ -10,6 +10,7 @@ import {
   createServerSupabaseClient,
   isSupabaseConfigured,
 } from '@/lib/supabase/server';
+import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { MOCK_RFQS } from '@/lib/mock-data';
 import {
   MAIN_CATEGORIES,
@@ -137,30 +138,51 @@ export default async function TaleplerPage({ searchParams }: TaleplerPageProps) 
 
       const rawRows = (data as unknown as RawRfqRow[] | null) ?? [];
       const buyerIds = Array.from(new Set(rawRows.map((row) => row.buyer_id)));
+      const rfqIds = rawRows.map((row) => row.id);
       const buyerMap = new Map<
         string,
         { id: string; full_name: string; company_name: string | null }
       >();
+      const offerCountMap = new Map<string, number>();
 
-      if (buyerIds.length > 0) {
-        const { data: buyerProfiles } = await supabase
-          .from('public_profiles')
-          .select('id, full_name, company_name')
-          .in('id', buyerIds);
+      const [buyerRes, offerRowsRes] = await Promise.all([
+        buyerIds.length > 0
+          ? supabase
+              .from('public_profiles')
+              .select('id, full_name, company_name')
+              .in('id', buyerIds)
+          : Promise.resolve({ data: null }),
+        rfqIds.length > 0 && process.env.SUPABASE_SERVICE_ROLE_KEY
+          ? createAdminSupabaseClient()
+              .from('rfq_offers')
+              .select('request_id')
+              .in('request_id', rfqIds)
+          : Promise.resolve({ data: null }),
+      ]);
 
-        for (const bp of buyerProfiles ?? []) {
-          buyerMap.set(bp.id, {
-            id: bp.id,
-            full_name: bp.full_name,
-            company_name: bp.company_name,
-          });
+      for (const bp of buyerRes.data ?? []) {
+        buyerMap.set(bp.id, {
+          id: bp.id,
+          full_name: bp.full_name,
+          company_name: bp.company_name,
+        });
+      }
+
+      if (offerRowsRes.data) {
+        for (const row of offerRowsRes.data) {
+          offerCountMap.set(
+            row.request_id,
+            (offerCountMap.get(row.request_id) ?? 0) + 1
+          );
         }
       }
 
       let list: RfqWithMeta[] = rawRows.map((row) => ({
         ...row,
         buyer: buyerMap.get(row.buyer_id) ?? null,
-        offers_count: row.rfq_offers?.[0]?.count ?? 0,
+        offers_count: offerRowsRes.data
+          ? offerCountMap.get(row.id) ?? 0
+          : row.rfq_offers?.[0]?.count ?? 0,
       }));
 
       if (q) {
@@ -259,8 +281,10 @@ export default async function TaleplerPage({ searchParams }: TaleplerPageProps) 
           <div className="relative sm:col-span-5">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+              id="rfq-q"
               type="text"
               name="q"
+              aria-label="Talep ara"
               defaultValue={searchParams.q ?? ''}
               placeholder="Hoodie, keten takım, 24/1 süprem, denim..."
               className="b2b-input pl-10"
@@ -269,6 +293,7 @@ export default async function TaleplerPage({ searchParams }: TaleplerPageProps) 
 
           <div className="sm:col-span-3">
             <select
+              id="rfq-type"
               name="type"
               defaultValue={typeFilter ?? ''}
               aria-label="Talep Tipi"
@@ -285,6 +310,7 @@ export default async function TaleplerPage({ searchParams }: TaleplerPageProps) 
 
           <div className="sm:col-span-3">
             <select
+              id="rfq-category"
               name="category"
               defaultValue={categoryFilter}
               aria-label="Kategori"
@@ -300,7 +326,12 @@ export default async function TaleplerPage({ searchParams }: TaleplerPageProps) 
           </div>
 
           <div className="sm:col-span-1">
-            <button type="submit" className="btn-primary w-full h-full">
+            <button
+              type="submit"
+              aria-label="Talepleri filtrele"
+              title="Talepleri filtrele"
+              className="btn-primary w-full h-full"
+            >
               <Filter className="h-4 w-4" />
               <span className="sm:hidden">Filtrele</span>
             </button>

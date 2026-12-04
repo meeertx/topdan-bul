@@ -393,3 +393,92 @@ export async function deleteCompanyAdminAction(
     };
   }
 }
+
+export async function toggleRfqStatusAdminAction(params: {
+  requestId: string;
+  status: 'open' | 'closed';
+}): Promise<ActionResponse> {
+  try {
+    const auth = await assertAdminUser();
+    if (!auth.isAdmin) {
+      return {
+        success: false,
+        message: 'Yönetici yetkisi gereklidir.',
+      };
+    }
+
+    const adminClient = createAdminSupabaseClient();
+    const { error } = await adminClient
+      .from('rfq_requests')
+      .update({ status: params.status })
+      .eq('id', params.requestId);
+
+    if (error) {
+      return {
+        success: false,
+        message: 'Talep durumu güncellenemedi.',
+      };
+    }
+
+    revalidatePath('/admin/hizli-ekle');
+    revalidatePath('/talepler');
+    revalidatePath(`/talepler/${params.requestId}`);
+    revalidatePath('/');
+
+    return {
+      success: true,
+      message:
+        params.status === 'closed'
+          ? 'Üretim talebi yönetici tarafından kapatıldı.'
+          : 'Üretim talebi yeniden tekliflere açıldı.',
+    };
+  } catch (err) {
+    console.error('[toggleRfqStatusAdminAction] Hata:', err);
+    return {
+      success: false,
+      message: 'Talep durumu değiştirilirken hata oluştu.',
+    };
+  }
+}
+
+export async function deleteRfqAdminAction(
+  requestId: string
+): Promise<ActionResponse> {
+  try {
+    const auth = await assertAdminUser();
+    if (!auth.isAdmin) {
+      return {
+        success: false,
+        message: 'Yönetici yetkisi gereklidir.',
+      };
+    }
+
+    const adminClient = createAdminSupabaseClient();
+    const { error } = await adminClient
+      .from('rfq_requests')
+      .delete()
+      .eq('id', requestId);
+
+    if (error) {
+      return {
+        success: false,
+        message: 'Üretim talebi silinemedi.',
+      };
+    }
+
+    revalidatePath('/admin/hizli-ekle');
+    revalidatePath('/talepler');
+    revalidatePath('/');
+
+    return {
+      success: true,
+      message: 'Üretim talebi kalıcı olarak kaldırıldı.',
+    };
+  } catch (err) {
+    console.error('[deleteRfqAdminAction] Hata:', err);
+    return {
+      success: false,
+      message: 'Silme işlemi sırasında hata oluştu.',
+    };
+  }
+}

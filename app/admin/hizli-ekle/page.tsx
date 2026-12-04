@@ -6,13 +6,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   BadgeCheck,
+  ClipboardList,
   ExternalLink,
   Loader2,
   LocateFixed,
+  Lock,
   Pencil,
   ShieldCheck,
   Star,
   Trash2,
+  Unlock,
   X,
   Zap,
 } from 'lucide-react';
@@ -25,10 +28,12 @@ import { ImageUploader } from '@/components/shared/ImageUploader';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import {
   deleteCompanyAdminAction,
+  deleteRfqAdminAction,
   quickCreateCompanyAction,
   quickUpdateCompanyAction,
   toggleCompanyFeaturedAction,
   toggleCompanyVerifiedAction,
+  toggleRfqStatusAdminAction,
 } from '@/actions/admin.actions';
 import {
   COMPANY_TYPES,
@@ -36,14 +41,21 @@ import {
   FABRIC_TYPES,
   ISTANBUL_DISTRICTS,
   MAIN_CATEGORIES,
+  REQUEST_TYPE_LABEL_MAP,
 } from '@/lib/constants';
 import {
   quickAdminCompanySchema,
   type QuickAdminCompanyInput,
 } from '@/lib/validations';
-import { cn, formatNumber, generateTurkishSlug, getDistrictDefaultCoords } from '@/lib/utils';
+import {
+  cn,
+  formatNumber,
+  formatRelativeDate,
+  generateTurkishSlug,
+  getDistrictDefaultCoords,
+} from '@/lib/utils';
 import { MOCK_COMPANIES, MOCK_RFQS } from '@/lib/mock-data';
-import type { CompanyWithSpecialties } from '@/types/database';
+import type { CompanyWithSpecialties, RfqRequest } from '@/types/database';
 
 export default function AdminHizliEklePage() {
   const [recentCompanies, setRecentCompanies] = React.useState<
@@ -59,6 +71,9 @@ export default function AdminHizliEklePage() {
   const [locating, setLocating] = React.useState(false);
   const [deleteTarget, setDeleteTarget] =
     React.useState<CompanyWithSpecialties | null>(null);
+  const [recentRfqs, setRecentRfqs] = React.useState<RfqRequest[]>([]);
+  const [deleteRfqTarget, setDeleteRfqTarget] =
+    React.useState<RfqRequest | null>(null);
   const [openRfqCount, setOpenRfqCount] = React.useState<number>(() =>
     isBrowserSupabaseConfigured() ? 0 : MOCK_RFQS.filter((r) => r.status === 'open').length
   );
@@ -105,13 +120,14 @@ export default function AdminHizliEklePage() {
   const loadRecentCompanies = React.useCallback(async () => {
     if (!isBrowserSupabaseConfigured()) {
       setRecentCompanies(MOCK_COMPANIES);
+      setRecentRfqs(MOCK_RFQS);
       setLoadingList(false);
       return;
     }
 
     try {
       const supabase = createClient();
-      const [compRes, rfqCountRes] = await Promise.all([
+      const [compRes, rfqCountRes, rfqListRes] = await Promise.all([
         supabase
           .from('companies')
           .select('*, company_specialties(*)')
@@ -121,9 +137,15 @@ export default function AdminHizliEklePage() {
           .from('rfq_requests')
           .select('id', { count: 'exact', head: true })
           .eq('status', 'open'),
+        supabase
+          .from('rfq_requests')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(20),
       ]);
       setRecentCompanies((compRes.data as CompanyWithSpecialties[] | null) ?? []);
       setOpenRfqCount(rfqCountRes.count ?? 0);
+      setRecentRfqs((rfqListRes.data as RfqRequest[] | null) ?? []);
     } catch (err) {
       console.error('[AdminHizliEklePage] Liste yükleme hatası:', err);
     } finally {
@@ -428,6 +450,64 @@ export default function AdminHizliEklePage() {
     }
   }
 
+  async function handleToggleRfqStatus(rfq: RfqRequest) {
+    const nextStatus = rfq.status === 'open' ? 'closed' : 'open';
+    if (!isBrowserSupabaseConfigured()) {
+      setRecentRfqs((prev) =>
+        prev.map((item) =>
+          item.id === rfq.id ? { ...item, status: nextStatus } : item
+        )
+      );
+      setOpenRfqCount((prev) => (nextStatus === 'open' ? prev + 1 : Math.max(0, prev - 1)));
+      toast.success(
+        nextStatus === 'closed'
+          ? 'Üretim talebi kapatıldı.'
+          : 'Üretim talebi yeniden açıldı.'
+      );
+      return;
+    }
+    setBusyId(rfq.id);
+    try {
+      const res = await toggleRfqStatusAdminAction({
+        requestId: rfq.id,
+        status: nextStatus,
+      });
+      if (!res.success) toast.error(res.message);
+      else {
+        toast.success(res.message);
+        await loadRecentCompanies();
+      }
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleConfirmDeleteRfq() {
+    if (!deleteRfqTarget) return;
+    const target = deleteRfqTarget;
+    if (!isBrowserSupabaseConfigured()) {
+      setRecentRfqs((prev) => prev.filter((item) => item.id !== target.id));
+      if (target.status === 'open') {
+        setOpenRfqCount((prev) => Math.max(0, prev - 1));
+      }
+      toast.success('Üretim talebi listeden silindi.');
+      setDeleteRfqTarget(null);
+      return;
+    }
+    setBusyId(target.id);
+    try {
+      const res = await deleteRfqAdminAction(target.id);
+      if (!res.success) toast.error(res.message);
+      else {
+        toast.success(res.message);
+        setDeleteRfqTarget(null);
+        await loadRecentCompanies();
+      }
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   const verifiedCount = recentCompanies.filter((c) => c.is_verified).length;
   const featuredCount = recentCompanies.filter((c) => c.is_featured).length;
   const totalViews = recentCompanies.reduce((sum, c) => sum + c.view_count, 0);
@@ -441,8 +521,8 @@ export default function AdminHizliEklePage() {
           <span>TopdanBul Kurucu Saha Ekranı</span>
         </div>
         <h1 className="font-display text-xl sm:text-2xl font-extrabold flex items-center gap-2">
-          <Zap className="h-6 w-6 text-amber-300" />
-          60 Saniyede Hızlı Merter Dükkân Kaydı
+          <Zap className="h-6 w-6 shrink-0 text-amber-300" />
+          <span>60 Saniyede Hızlı Merter Dükkân Kaydı</span>
         </h1>
         <p className="mt-1.5 text-xs sm:text-sm text-blue-100/90">
           Sahada gezdiğiniz atölye ve toptancıları kartvizit fotoğrafıyla
@@ -493,7 +573,7 @@ export default function AdminHizliEklePage() {
         noValidate
       >
         {editingCompanyId && (
-          <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900">
             <span>Mevcut bir firmayı hızlı düzenleme modundasınız.</span>
             <button
               type="button"
@@ -574,7 +654,7 @@ export default function AdminHizliEklePage() {
 
         {/* Bölge + GPS Konum Yakalama */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="b2b-label mb-0">Bölge / Semt *</label>
             <button
               type="button"
@@ -633,7 +713,7 @@ export default function AdminHizliEklePage() {
         </div>
 
         {/* MOQ, Termin, Instagram */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div>
             <label htmlFor="admin-moq" className="b2b-label">
               Min. MOQ
@@ -668,7 +748,7 @@ export default function AdminHizliEklePage() {
               </p>
             )}
           </div>
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <label htmlFor="admin-ig" className="b2b-label">
               Instagram
             </label>
@@ -944,6 +1024,114 @@ export default function AdminHizliEklePage() {
         )}
       </section>
 
+      {/* Üretim Talepleri (RFQ) Moderasyonu */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-base sm:text-lg font-bold text-brand-navy flex items-center gap-2">
+              <ClipboardList className="h-5 w-5 shrink-0 text-brand-primary" />
+              <span>Üretim Talepleri (RFQ) Moderasyonu ({recentRfqs.length})</span>
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Uygunsuz veya spam talepleri tek tıkla kapatabilir ya da kalıcı
+              olarak kaldırabilirsiniz.
+            </p>
+          </div>
+          <Link
+            href="/talepler"
+            className="text-xs font-bold text-brand-primary hover:underline"
+          >
+            Talep Pazarını Gör
+          </Link>
+        </div>
+
+        {loadingList ? (
+          <div className="py-8 flex justify-center">
+            <Loader2 className="h-6 w-6 animate-spin text-brand-primary" />
+          </div>
+        ) : recentRfqs.length === 0 ? (
+          <p className="text-sm text-slate-500">Henüz açılmış üretim talebi bulunmuyor.</p>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {recentRfqs.map((rfq) => (
+              <div
+                key={rfq.id}
+                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-3.5"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[10px] font-bold',
+                        rfq.status === 'open'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-slate-100 text-slate-600 border border-slate-200'
+                      )}
+                    >
+                      {rfq.status === 'open' ? 'Açık' : 'Kapalı'}
+                    </span>
+                    <span className="rounded bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand-corporate">
+                      {REQUEST_TYPE_LABEL_MAP[rfq.request_type]}
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      {formatRelativeDate(rfq.created_at)}
+                    </span>
+                  </div>
+                  <Link
+                    href={`/talepler/${rfq.id}`}
+                    className="mt-1 block font-display text-sm font-bold text-brand-navy hover:text-brand-primary line-clamp-1"
+                  >
+                    {rfq.title}
+                  </Link>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {rfq.main_category} • {formatNumber(rfq.quantity)} Adet/Kg
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={busyId === rfq.id}
+                    onClick={() => handleToggleRfqStatus(rfq)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                  >
+                    {rfq.status === 'open' ? (
+                      <>
+                        <Lock className="h-3.5 w-3.5" />
+                        Kapat
+                      </>
+                    ) : (
+                      <>
+                        <Unlock className="h-3.5 w-3.5" />
+                        Tekrar Aç
+                      </>
+                    )}
+                  </button>
+
+                  <Link
+                    href={`/talepler/${rfq.id}`}
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                    aria-label="Talep detayına git"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Link>
+
+                  <button
+                    type="button"
+                    disabled={busyId === rfq.id}
+                    onClick={() => setDeleteRfqTarget(rfq)}
+                    className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50 disabled:opacity-60"
+                    aria-label="Talebi kalıcı sil"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       <ConfirmModal
         open={Boolean(deleteTarget)}
         title="Firma Kaydını Sil"
@@ -954,6 +1142,18 @@ export default function AdminHizliEklePage() {
         busy={Boolean(deleteTarget && busyId === deleteTarget.id)}
         onConfirm={() => void handleConfirmDelete()}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmModal
+        open={Boolean(deleteRfqTarget)}
+        title="Üretim Talebini Kaldır"
+        description={`"${deleteRfqTarget?.title ?? ''}" başlıklı üretim talebini ve gelen tüm tekliflerini kalıcı olarak silmek istediğinize emin misiniz?`}
+        confirmLabel="Evet, Talebi Sil"
+        cancelLabel="Vazgeç"
+        variant="danger"
+        busy={Boolean(deleteRfqTarget && busyId === deleteRfqTarget.id)}
+        onConfirm={() => void handleConfirmDeleteRfq()}
+        onCancel={() => setDeleteRfqTarget(null)}
       />
     </div>
   );

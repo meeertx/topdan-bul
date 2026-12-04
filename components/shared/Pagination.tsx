@@ -43,17 +43,17 @@ export function Pagination({
         arası gösteriliyor
       </p>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         {currentPage > 1 ? (
           <Link
             href={buildPageHref(currentPage - 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Önceki
           </Link>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-lg border border-slate-100 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-300 cursor-not-allowed">
+          <span className="inline-flex items-center gap-1 rounded-lg border border-slate-100 bg-slate-50 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-300 cursor-not-allowed">
             <ChevronLeft className="h-3.5 w-3.5" />
             Önceki
           </span>
@@ -78,13 +78,13 @@ export function Pagination({
         {currentPage < totalPages ? (
           <Link
             href={buildPageHref(currentPage + 1)}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             Sonraki
             <ChevronRight className="h-3.5 w-3.5" />
           </Link>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-lg border border-slate-100 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-300 cursor-not-allowed">
+          <span className="inline-flex items-center gap-1 rounded-lg border border-slate-100 bg-slate-50 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-300 cursor-not-allowed">
             Sonraki
             <ChevronRight className="h-3.5 w-3.5" />
           </span>

@@ -116,13 +116,15 @@ export function CompanyCard({
       {/* İçerik Alanı */}
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-          <span className="inline-flex items-center gap-1 font-semibold text-brand-corporate">
-            <MapPin className="h-3.5 w-3.5 text-brand-primary" />
-            {company.district}
-            {company.neighborhood ? `, ${company.neighborhood}` : ''}
+          <span className="inline-flex min-w-0 items-center gap-1 font-semibold text-brand-corporate">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-primary" />
+            <span className="truncate">
+              {company.district}
+              {company.neighborhood ? `, ${company.neighborhood}` : ''}
+            </span>
           </span>
           {primaryCategory && (
-            <span className="truncate font-medium text-slate-400">
+            <span className="shrink-0 max-w-[45%] truncate font-medium text-slate-400">
               {primaryCategory}
             </span>
           )}
@@ -198,7 +200,7 @@ export function CompanyCard({
           />
           <Link
             href={`/firma/${company.slug}`}
-            className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-brand-navy transition-colors hover:border-brand-primary hover:bg-brand-soft hover:text-brand-primary"
+            className="inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-brand-navy transition-colors hover:border-brand-primary hover:bg-brand-soft hover:text-brand-primary"
           >
             <span>İncele</span>
             <ArrowUpRight className="h-3.5 w-3.5" />

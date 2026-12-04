@@ -37,9 +37,9 @@ export function HeroSearch() {
         onSubmit={handleSearch}
         className="rounded-2xl bg-white p-2.5 sm:p-3 shadow-2xl border border-blue-200/30"
       >
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-12">
           {/* Arama Kelimesi */}
-          <div className="relative sm:col-span-4">
+          <div className="relative sm:col-span-2 lg:col-span-4">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               id="hero-q"
@@ -54,7 +54,7 @@ export function HeroSearch() {
           </div>
 
           {/* Firma Tipi */}
-          <div className="relative sm:col-span-3">
+          <div className="relative sm:col-span-1 lg:col-span-3">
             <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <select
               id="hero-type"
@@ -74,7 +74,7 @@ export function HeroSearch() {
           </div>
 
           {/* Bölge */}
-          <div className="relative sm:col-span-3">
+          <div className="relative sm:col-span-1 lg:col-span-3">
             <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <select
               id="hero-district"
@@ -94,7 +94,7 @@ export function HeroSearch() {
           </div>
 
           {/* Ara Butonu */}
-          <div className="sm:col-span-2">
+          <div className="sm:col-span-2 lg:col-span-2">
             <button
               type="submit"
               className="flex h-full w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-primary-hover"

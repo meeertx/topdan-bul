@@ -141,7 +141,7 @@ export function MerterMap({
           : '';
 
         const popupHtml = `
-          <div style="padding:14px;min-width:240px;font-family:Inter,system-ui,sans-serif;">
+          <div style="padding:12px;min-width:210px;max-width:260px;font-family:Inter,system-ui,sans-serif;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
               <span style="background:#EFF6FF;color:#1E3A8A;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;">
                 ${escapeHtml(COMPANY_TYPE_LABEL_MAP[company.company_type])}
@@ -209,9 +209,9 @@ export function MerterMap({
         </div>
       )}
 
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[400] inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-brand-navy shadow-md border border-slate-200">
-        <MapPin className="h-3.5 w-3.5 text-brand-primary" />
-        <span>Haritada {validCompanies.length} tedarikçi gösteriliyor</span>
+      <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-[25] inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-brand-navy shadow-md border border-slate-200 max-w-[calc(100%-9.5rem)]">
+        <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-primary" />
+        <span className="truncate">{validCompanies.length} tedarikçi</span>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { PanelSidebar } from '@/components/layout/PanelSidebar';
 import {
@@ -8,6 +9,10 @@ import {
 import { isSupabaseConfigured } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function PanelLayout({
   children,

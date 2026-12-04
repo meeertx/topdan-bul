@@ -79,7 +79,7 @@ export function MobileBottomNav({
       aria-label="Mobil Alt Navigasyon"
       className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md shadow-bottom-bar md:hidden pb-safe"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-5 items-end px-2 pt-1.5">
+      <div className="mx-auto grid max-w-lg grid-cols-5 items-end px-1.5 sm:px-2 pt-1.5">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -100,7 +100,7 @@ export function MobileBottomNav({
                 onClick={() => {
                   if (!isActive) setPendingHref(item.href);
                 }}
-                className="flex flex-col items-center justify-center -mt-5 pb-1"
+                className="flex min-w-0 flex-col items-center justify-center -mt-5 pb-1"
               >
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-primary text-white shadow-lg ring-4 ring-white transition-transform active:scale-90">
                   {isPending ? (
@@ -109,7 +109,7 @@ export function MobileBottomNav({
                     <Icon className="h-6 w-6 stroke-[2.5]" />
                   )}
                 </span>
-                <span className="mt-1 text-[11px] font-bold text-brand-primary">
+                <span className="mt-1 whitespace-nowrap text-[11px] font-bold text-brand-primary">
                   {item.label}
                 </span>
               </Link>
@@ -124,7 +124,7 @@ export function MobileBottomNav({
                 if (!isActive) setPendingHref(item.href);
               }}
               className={cn(
-                'flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold transition-all active:scale-95',
+                'flex min-w-0 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold transition-all active:scale-95',
                 isActive || isPending
                   ? 'text-brand-primary'
                   : 'text-slate-500 hover:text-brand-navy'
@@ -140,7 +140,7 @@ export function MobileBottomNav({
                   )}
                 />
               )}
-              <span>{item.label}</span>
+              <span className="whitespace-nowrap">{item.label}</span>
             </Link>
           );
         })}

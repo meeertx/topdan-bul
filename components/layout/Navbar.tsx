@@ -96,17 +96,17 @@ export function Navbar({ user }: NavbarProps) {
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-nav">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Sol: Marka Logosu + Kurumsal Üst Menü */}
-        <div className="flex items-center gap-6 lg:gap-8">
+        <div className="flex min-w-0 items-center gap-4 sm:gap-6 lg:gap-8">
           <Link
             href="/"
-            className="focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary rounded-lg"
+            className="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary rounded-lg"
             aria-label="TopdanBul Ana Sayfa"
           >
             <BrandLogo size="md" variant="light" />
           </Link>
 
           <nav
-            className="hidden lg:flex items-center gap-1"
+            className="hidden xl:flex items-center gap-1"
             aria-label="Ana Navigasyon"
           >
             {MAIN_NAV_LINKS.map((item) => {
@@ -123,7 +123,7 @@ export function Navbar({ user }: NavbarProps) {
                   }}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.97]',
+                    'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.97]',
                     isActive
                       ? 'bg-brand-soft text-brand-primary'
                       : isPending
@@ -144,13 +144,13 @@ export function Navbar({ user }: NavbarProps) {
         </div>
 
         {/* Sağ: Talep Aç CTA + Kullanıcı Menüsü + Mobil Menü */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           <Link
             href="/talep-olustur"
             onClick={() => {
               if (pathname !== '/talep-olustur') setPendingHref('/talep-olustur');
             }}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-brand-primary px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-brand-primary-hover active:scale-[0.97]"
+            className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-primary px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-brand-primary-hover active:scale-[0.97]"
           >
             {pendingHref === '/talep-olustur' ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -186,7 +186,7 @@ export function Navbar({ user }: NavbarProps) {
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl animate-fade-in"
+                  className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl animate-fade-in"
                 >
                   <div className="border-b border-slate-100 px-3 py-2.5 mb-1">
                     <p className="text-sm font-bold text-brand-navy truncate">
@@ -283,14 +283,14 @@ export function Navbar({ user }: NavbarProps) {
             <div className="flex items-center gap-2">
               <Link
                 href="/giris"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
               >
                 <UserIcon className="h-4 w-4 hidden sm:inline" />
                 Giriş Yap
               </Link>
               <Link
                 href="/kayit"
-                className="hidden sm:inline-flex items-center rounded-lg bg-brand-navy px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-corporate"
+                className="hidden sm:inline-flex items-center whitespace-nowrap rounded-lg bg-brand-navy px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-corporate"
               >
                 Ücretsiz Katıl
               </Link>
@@ -301,7 +301,7 @@ export function Navbar({ user }: NavbarProps) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex lg:hidden items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+            className="inline-flex xl:hidden items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
             aria-label="Menüyü aç/kapat"
             aria-expanded={mobileMenuOpen}
           >
@@ -316,7 +316,7 @@ export function Navbar({ user }: NavbarProps) {
 
       {/* Mobil / Tablet Açılır Menü (Hakkımızda, Nasıl Çalışır vb.) */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-3 shadow-lg animate-fade-in">
+        <div className="xl:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 bg-white px-4 py-3 shadow-lg animate-fade-in">
           <nav className="space-y-1" aria-label="Mobil Kurumsal Menü">
             {MAIN_NAV_LINKS.map((item) => {
               const Icon = item.icon;
@@ -338,13 +338,20 @@ export function Navbar({ user }: NavbarProps) {
                 </Link>
               );
             })}
-            {!user && (
+            {!user ? (
               <div className="pt-2 mt-2 border-t border-slate-100 flex gap-2">
                 <Link href="/kayit" className="btn-primary flex-1 text-xs">
                   Ücretsiz Katıl
                 </Link>
                 <Link href="/talep-olustur" className="btn-secondary flex-1 text-xs">
                   Talep Aç
+                </Link>
+              </div>
+            ) : (
+              <div className="pt-2 mt-2 border-t border-slate-100 sm:hidden">
+                <Link href="/talep-olustur" className="btn-primary w-full text-xs">
+                  <FilePlus2 className="h-4 w-4" />
+                  Yeni Üretim Talebi Aç
                 </Link>
               </div>
             )}

@@ -141,8 +141,8 @@ export function PanelSidebar({
 
   return (
     <>
-      {/* Mobil Yatay Kaydırılabilir Sekmeler */}
-      <div className="mb-5 lg:hidden">
+      {/* Mobil / Tablet Yatay Kaydırılabilir Sekmeler */}
+      <div className="w-full min-w-0 lg:hidden">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -156,7 +156,7 @@ export function PanelSidebar({
                   if (!active) setPendingHref(item.href);
                 }}
                 className={cn(
-                  'inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold shadow-sm transition-all duration-150 active:scale-[0.97]',
+                  'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-bold shadow-sm transition-all duration-150 active:scale-[0.97]',
                   active
                     ? 'border-brand-primary bg-brand-primary text-white'
                     : pending
@@ -182,7 +182,7 @@ export function PanelSidebar({
           {role === 'admin' && (
             <Link
               href="/admin/hizli-ekle"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-blue-200 bg-brand-soft px-3.5 py-2 text-xs font-bold text-brand-corporate shadow-sm"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-blue-200 bg-brand-soft px-3.5 py-2 text-xs font-bold text-brand-corporate shadow-sm"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-brand-primary" />
               <span>Saha Yönetimi</span>

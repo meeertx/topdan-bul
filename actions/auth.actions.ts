@@ -5,6 +5,7 @@ import {
   createServerSupabaseClient,
   isSupabaseConfigured,
 } from '@/lib/supabase/server';
+import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -23,7 +24,10 @@ import {
   clearMockSessionCookie,
   setMockSessionCookie,
 } from '@/lib/mock-auth';
-import { checkRateLimit, getClientIdentifier } from '@/lib/rate-limit';
+import {
+  checkDistributedRateLimit,
+  getClientIdentifier,
+} from '@/lib/rate-limit';
 import { getAppUrl } from '@/lib/utils';
 import type { ActionResponse, UserRole } from '@/types/database';
 
@@ -51,7 +55,7 @@ export async function registerAction(
   input: RegisterInput
 ): Promise<ActionResponse<{ role: UserRole; needsEmailConfirmation: boolean }>> {
   try {
-    const rate = checkRateLimit({
+    const rate = await checkDistributedRateLimit({
       key: `auth:register:${getClientIdentifier()}`,
       limit: 6,
       windowMs: 15 * 60 * 1000,
@@ -85,7 +89,15 @@ export async function registerAction(
       };
     }
 
-    const { email, password, full_name, phone, company_name, role } = parsed.data;
+    const {
+      email,
+      password,
+      full_name,
+      phone,
+      company_name,
+      role,
+      marketing_consent,
+    } = parsed.data;
     const supabase = createServerSupabaseClient();
     const callbackUrl = `${getAppUrl()}/auth/callback`;
 
@@ -99,6 +111,10 @@ export async function registerAction(
           phone: phone || null,
           company_name: company_name?.trim() || null,
           role,
+          marketing_consent: Boolean(marketing_consent),
+          marketing_consent_at: marketing_consent
+            ? new Date().toISOString()
+            : null,
         },
       },
     });
@@ -151,7 +167,7 @@ export async function loginAction(
   expectedRole?: 'buyer' | 'supplier'
 ): Promise<ActionResponse<{ role: UserRole }>> {
   try {
-    const rate = checkRateLimit({
+    const rate = await checkDistributedRateLimit({
       key: `auth:login:${getClientIdentifier()}`,
       limit: 12,
       windowMs: 10 * 60 * 1000,
@@ -382,7 +398,7 @@ export async function requestPasswordResetAction(
   input: ForgotPasswordInput
 ): Promise<ActionResponse> {
   try {
-    const rate = checkRateLimit({
+    const rate = await checkDistributedRateLimit({
       key: `auth:reset:${getClientIdentifier()}`,
       limit: 5,
       windowMs: 15 * 60 * 1000,
@@ -497,6 +513,84 @@ export async function updatePasswordAction(
     return {
       success: false,
       message: 'Şifre güncellenirken beklenmeyen bir hata oluştu.',
+    };
+  }
+}
+
+export async function deleteMyAccountAction(
+  confirmationText: string
+): Promise<ActionResponse> {
+  try {
+    const normalized = confirmationText.trim().toLocaleUpperCase('tr-TR');
+    if (normalized !== 'SİL' && normalized !== 'SIL') {
+      return {
+        success: false,
+        message: 'Onaylamak için kutucuğa SİL yazmalısınız.',
+      };
+    }
+
+    if (!isSupabaseConfigured()) {
+      clearMockSessionCookie();
+      revalidatePath('/', 'layout');
+      return {
+        success: true,
+        message: 'Demo oturumunuz ve yerel tercihleriniz temizlendi.',
+      };
+    }
+
+    const supabase = createServerSupabaseClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return {
+        success: false,
+        message: 'Bu işlem için hesabınıza giriş yapmış olmalısınız.',
+      };
+    }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
+    if (profile?.role === 'admin') {
+      return {
+        success: false,
+        message:
+          'Yönetici hesapları güvenlik gereği panelden doğrudan silinemez.',
+      };
+    }
+
+    const adminClient = createAdminSupabaseClient();
+    const { error: deleteErr } = await adminClient.auth.admin.deleteUser(
+      user.id
+    );
+
+    if (deleteErr) {
+      console.error('[deleteMyAccountAction] Silme hatası:', deleteErr);
+      return {
+        success: false,
+        message:
+          'Hesabınız şu an silinemedi. KVKK destek e-postamız üzerinden anında destek alabilirsiniz.',
+      };
+    }
+
+    await supabase.auth.signOut();
+    revalidatePath('/', 'layout');
+
+    return {
+      success: true,
+      message:
+        'Hesabınız ve ilişkili kişisel verileriniz KVKK kapsamında kalıcı olarak silindi.',
+    };
+  } catch (err) {
+    console.error('[deleteMyAccountAction] Beklenmeyen hata:', err);
+    return {
+      success: false,
+      message: 'Hesap silme işlemi sırasında beklenmeyen bir hata oluştu.',
     };
   }
 }

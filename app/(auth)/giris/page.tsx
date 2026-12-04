@@ -79,7 +79,7 @@ function LoginFormContent() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-brand-bg px-4 py-10 sm:py-16 flex items-center justify-center">
+    <div className="min-h-[calc(100dvh-4rem)] bg-brand-bg px-4 py-8 sm:py-16 flex items-center justify-center">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
           <Link href="/" className="inline-block">
@@ -97,14 +97,14 @@ function LoginFormContent() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-card space-y-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-card space-y-5">
           {/* Giriş Türü Ayrımı: Soft Segmented Seçici */}
           <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100/90 p-1.5">
             <button
               type="button"
               onClick={() => setLoginRole('buyer')}
               className={cn(
-                'inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition-all duration-200',
+                'inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-xl py-2.5 px-2.5 sm:px-3 text-xs sm:text-sm font-semibold transition-all duration-200',
                 loginRole === 'buyer'
                   ? 'bg-white text-brand-navy shadow-sm'
                   : 'text-slate-500 hover:text-slate-800'
@@ -112,7 +112,7 @@ function LoginFormContent() {
             >
               <ShoppingBag
                 className={cn(
-                  'h-4 w-4',
+                  'h-4 w-4 shrink-0',
                   loginRole === 'buyer' ? 'text-brand-primary' : 'text-slate-400'
                 )}
               />
@@ -123,7 +123,7 @@ function LoginFormContent() {
               type="button"
               onClick={() => setLoginRole('supplier')}
               className={cn(
-                'inline-flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold transition-all duration-200',
+                'inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-xl py-2.5 px-2.5 sm:px-3 text-xs sm:text-sm font-semibold transition-all duration-200',
                 loginRole === 'supplier'
                   ? 'bg-white text-brand-navy shadow-sm'
                   : 'text-slate-500 hover:text-slate-800'
@@ -131,7 +131,7 @@ function LoginFormContent() {
             >
               <Factory
                 className={cn(
-                  'h-4 w-4',
+                  'h-4 w-4 shrink-0',
                   loginRole === 'supplier'
                     ? 'text-brand-primary'
                     : 'text-slate-400'

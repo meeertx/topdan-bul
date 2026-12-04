@@ -44,6 +44,7 @@ function KayitFormContent() {
       company_name: '',
       role: defaultRole,
       accept_terms: false as unknown as true,
+      marketing_consent: false,
     },
   });
 
@@ -76,7 +77,7 @@ function KayitFormContent() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-brand-bg px-4 py-10 sm:py-14 flex items-center justify-center">
+    <div className="min-h-[calc(100dvh-4rem)] bg-brand-bg px-4 py-8 sm:py-14 flex items-center justify-center">
       <div className="w-full max-w-lg space-y-6">
         <div className="text-center">
           <Link href="/" className="inline-block">
@@ -91,7 +92,7 @@ function KayitFormContent() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-card">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-card">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             {/* Rol Seçimi: Soft Modern Segmented Seçici */}
             <div className="space-y-2.5">
@@ -103,7 +104,7 @@ function KayitFormContent() {
                     setValue('role', 'buyer', { shouldValidate: true })
                   }
                   className={cn(
-                    'flex items-center justify-center gap-2 rounded-xl px-3.5 py-3 text-xs sm:text-sm font-semibold transition-all duration-200',
+                    'flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-3.5 py-2.5 sm:py-3 text-center sm:text-left text-xs sm:text-sm font-semibold transition-all duration-200',
                     selectedRole === 'buyer'
                       ? 'bg-white text-brand-navy shadow-sm'
                       : 'text-slate-500 hover:text-slate-800'
@@ -119,7 +120,7 @@ function KayitFormContent() {
                   >
                     <ShoppingBag className="h-4 w-4" />
                   </span>
-                  <span>Marka / Alıcıyım</span>
+                  <span className="leading-tight">Marka / Alıcıyım</span>
                 </button>
 
                 <button
@@ -128,7 +129,7 @@ function KayitFormContent() {
                     setValue('role', 'supplier', { shouldValidate: true })
                   }
                   className={cn(
-                    'flex items-center justify-center gap-2 rounded-xl px-3.5 py-3 text-xs sm:text-sm font-semibold transition-all duration-200',
+                    'flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-3.5 py-2.5 sm:py-3 text-center sm:text-left text-xs sm:text-sm font-semibold transition-all duration-200',
                     selectedRole === 'supplier'
                       ? 'bg-white text-brand-navy shadow-sm'
                       : 'text-slate-500 hover:text-slate-800'
@@ -144,7 +145,7 @@ function KayitFormContent() {
                   >
                     <Factory className="h-4 w-4" />
                   </span>
-                  <span>Üretici / Toptancıyım</span>
+                  <span className="leading-tight">Üretici / Toptancıyım</span>
                 </button>
               </div>
 
@@ -273,37 +274,73 @@ function KayitFormContent() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-              <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 leading-relaxed">
-                <input
-                  type="checkbox"
-                  {...register('accept_terms')}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
-                />
-                <span>
-                  <Link
-                    href="/kvkk"
-                    target="_blank"
-                    className="font-semibold text-brand-primary hover:underline"
-                  >
-                    KVKK Aydınlatma Metni
-                  </Link>
-                  {"’ni ve "}
-                  <Link
-                    href="/kullanim-kosullari"
-                    target="_blank"
-                    className="font-semibold text-brand-primary hover:underline"
-                  >
-                    Kullanım Koşulları
-                  </Link>
-                  {"’nı okudum, onaylıyorum. *"}
-                </span>
-              </label>
-              {errors.accept_terms && (
-                <p className="mt-1.5 text-xs font-medium text-red-600">
-                  {errors.accept_terms.message}
-                </p>
-              )}
+            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+              {/* Zorunlu: Sözleşme & KVKK Aydınlatma Okuma Onayı */}
+              <div>
+                <label
+                  htmlFor="register-accept-terms"
+                  className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700 leading-relaxed"
+                >
+                  <input
+                    id="register-accept-terms"
+                    type="checkbox"
+                    {...register('accept_terms')}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
+                  />
+                  <span>
+                    <Link
+                      href="/kullanim-kosullari"
+                      target="_blank"
+                      className="font-semibold text-brand-primary hover:underline"
+                    >
+                      Kullanım Koşulları
+                    </Link>
+                    {"’nı ve "}
+                    <Link
+                      href="/on-bilgilendirme-formu"
+                      target="_blank"
+                      className="font-semibold text-brand-primary hover:underline"
+                    >
+                      Ön Bilgilendirme Formu
+                    </Link>
+                    {"’nu kabul ediyorum; "}
+                    <Link
+                      href="/kvkk"
+                      target="_blank"
+                      className="font-semibold text-brand-primary hover:underline"
+                    >
+                      KVKK Aydınlatma Metni
+                    </Link>
+                    {"’ni okudum. *"}
+                  </span>
+                </label>
+                {errors.accept_terms && (
+                  <p className="mt-1.5 text-xs font-medium text-red-600">
+                    {errors.accept_terms.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Ayrı ve Opsiyonel: İYS Ticari Elektronik İleti Açık Rızası */}
+              <div className="pt-2.5 border-t border-slate-200/80">
+                <label
+                  htmlFor="register-marketing-consent"
+                  className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 leading-relaxed"
+                >
+                  <input
+                    id="register-marketing-consent"
+                    type="checkbox"
+                    {...register('marketing_consent')}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
+                  />
+                  <span>
+                    TopdanBul tarafından kampanya, duyuru ve ticari elektronik
+                    ileti (e-posta/SMS) gönderilmesine{' '}
+                    <strong>İYS</strong> kapsamında açık rıza veriyorum.{' '}
+                    <span className="text-slate-400">(İsteğe bağlı)</span>
+                  </span>
+                </label>
+              </div>
             </div>
 
             <button

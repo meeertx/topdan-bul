@@ -48,7 +48,7 @@ export default function SifremiUnuttumPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-brand-bg px-4 py-12 sm:py-16 flex items-center justify-center">
+    <div className="min-h-[calc(100dvh-4rem)] bg-brand-bg px-4 py-8 sm:py-16 flex items-center justify-center">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
           <Link href="/" className="inline-block">

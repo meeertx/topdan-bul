@@ -106,6 +106,7 @@ export const registerSchema = z.object({
       message: 'Devam etmek için KVKK Aydınlatma Metni ve Kullanım Koşulları’nı onaylamalısınız.',
     }),
   }),
+  marketing_consent: z.boolean().default(false),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

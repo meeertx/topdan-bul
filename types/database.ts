@@ -413,6 +413,10 @@ export interface Database {
         Args: { p_rfq_id: string };
         Returns: undefined;
       };
+      search_company_ids: {
+        Args: { p_query: string };
+        Returns: Array<{ company_id: string }>;
+      };
     };
     Enums: {
       [_ in never]: never;

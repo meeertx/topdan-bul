@@ -24,11 +24,33 @@ import type { CompanyType, CompanyWithSpecialties } from '@/types/database';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Üretici ve Toptancı Keşfet',
-  description:
-    'İstanbul Merter, Güngören, Zeytinburnu, Laleli ve Osmanbey fason atölyelerini, toptancıları ve kumaş tedarikçilerini MOQ, kategori ve harita ile filtreleyin.',
-};
+export async function generateMetadata({
+  searchParams,
+}: KesfetPageProps): Promise<Metadata> {
+  const parts: string[] = [];
+  if (searchParams.district) parts.push(searchParams.district);
+  if (searchParams.category) parts.push(searchParams.category);
+  if (
+    searchParams.type &&
+    VALID_COMPANY_TYPES.includes(searchParams.type as CompanyType)
+  ) {
+    parts.push(COMPANY_TYPE_LABEL_MAP[searchParams.type as CompanyType]);
+  }
+
+  const title =
+    parts.length > 0
+      ? `${parts.join(' ')} — Üretici ve Toptancı Keşfet`
+      : 'Üretici ve Toptancı Keşfet';
+
+  return {
+    title,
+    description:
+      'İstanbul Merter, Güngören, Zeytinburnu, Laleli ve Osmanbey fason atölyelerini, toptancıları ve kumaş tedarikçilerini MOQ, kategori ve harita ile filtreleyin.',
+    alternates: {
+      canonical: '/kesfet',
+    },
+  };
+}
 
 interface KesfetPageProps {
   searchParams: {
@@ -148,7 +170,11 @@ export default async function KesfetPage({ searchParams }: KesfetPageProps) {
   const requestedPage =
     Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
 
-  let allFilteredCompanies: CompanyWithSpecialties[] = [];
+  let paginatedCompanies: CompanyWithSpecialties[] = [];
+  let mapCompanies: CompanyWithSpecialties[] = [];
+  let totalCount = 0;
+  let totalPages = 1;
+  let currentPage = requestedPage;
   const favoriteIds = new Set<string>();
   let isAuthenticated = false;
 
@@ -158,83 +184,159 @@ export default async function KesfetPage({ searchParams }: KesfetPageProps) {
       const user = await getCachedAuthUser();
       isAuthenticated = Boolean(user);
 
-      let query = supabase
-        .from('companies')
-        .select('*, company_specialties(*)');
-
-      if (sortKey === 'moq_asc') {
-        query = query.order('min_order_qty', { ascending: true });
-      } else if (sortKey === 'lead_asc') {
-        query = query.order('lead_time_days', { ascending: true });
-      } else if (sortKey === 'views_desc') {
-        query = query.order('view_count', { ascending: false });
-      } else if (sortKey === 'newest') {
-        query = query.order('created_at', { ascending: false });
-      } else {
-        query = query
-          .order('is_featured', { ascending: false })
-          .order('is_verified', { ascending: false })
-          .order('view_count', { ascending: false });
-      }
-
-      if (typeFilter) {
-        query = query.eq('company_type', typeFilter);
-      }
-      if (districtFilter) {
-        query = query.eq('district', districtFilter);
-      }
-      if (maxMoqFilter > 0 && !Number.isNaN(maxMoqFilter)) {
-        query = query.lte('min_order_qty', maxMoqFilter);
-      }
-      if (verifiedOnly) {
-        query = query.eq('is_verified', true);
-      }
-
-      const [companiesRes, favRes] = await Promise.all([
-        query.limit(500),
-        user
-          ? supabase
-              .from('favorites')
-              .select('company_id')
-              .eq('user_id', user.id)
-          : Promise.resolve({ data: [] as Array<{ company_id: string }> }),
-      ]);
-
-      let fetched =
-        (companiesRes.data as CompanyWithSpecialties[] | null) ?? [];
+      // 1. Kategori ve tam metin araması için veritabanı düzeyinde firma ID ön-filtresi
+      let restrictedIds: string[] | null = null;
+      let fallbackOrFilter: string | null = null;
+      let emptyByPrefilter = false;
 
       if (categoryFilter) {
-        fetched = fetched.filter((c) =>
-          c.company_specialties.some(
-            (spec) =>
-              spec.main_category.toLocaleLowerCase('tr-TR') ===
-              categoryFilter.toLocaleLowerCase('tr-TR')
-          )
+        const { data: catRows } = await supabase
+          .from('company_specialties')
+          .select('company_id')
+          .ilike('main_category', categoryFilter);
+
+        const catIds = Array.from(
+          new Set((catRows ?? []).map((r) => r.company_id))
         );
+        if (catIds.length === 0) {
+          emptyByPrefilter = true;
+        } else {
+          restrictedIds = catIds;
+        }
       }
 
-      if (queryText) {
-        fetched = fetched.filter((c) => {
-          const haystack = [
-            c.name,
-            c.description ?? '',
-            c.district,
-            c.neighborhood ?? '',
-            ...c.company_specialties.flatMap((s) => [
-              s.main_category,
-              ...s.sub_tags,
-              ...s.fabric_types,
-            ]),
-          ]
-            .join(' ')
-            .toLocaleLowerCase('tr-TR');
-          return haystack.includes(queryText);
+      if (queryText && !emptyByPrefilter) {
+        const rpcRes = await supabase.rpc('search_company_ids', {
+          p_query: queryText,
         });
+
+        if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+          const matchedSet = new Set(rpcRes.data.map((r) => r.company_id));
+          if (restrictedIds !== null) {
+            restrictedIds = restrictedIds.filter((id) => matchedSet.has(id));
+          } else {
+            restrictedIds = Array.from(matchedSet);
+          }
+          if (restrictedIds.length === 0) {
+            emptyByPrefilter = true;
+          }
+        } else {
+          // RPC henüz kurulmamışsa PostgREST veritabanı ILIKE aramasına sorunsuz geri dön
+          const safeTerm = queryText.replace(/[,%()]/g, ' ').trim();
+          if (safeTerm) {
+            const { data: specMatchRows } = await supabase
+              .from('company_specialties')
+              .select('company_id')
+              .ilike('main_category', `%${safeTerm}%`);
+
+            const specIds = Array.from(
+              new Set((specMatchRows ?? []).map((r) => r.company_id))
+            );
+            const parts = [
+              `name.ilike.%${safeTerm}%`,
+              `description.ilike.%${safeTerm}%`,
+              `district.ilike.%${safeTerm}%`,
+              `neighborhood.ilike.%${safeTerm}%`,
+            ];
+            if (specIds.length > 0 && specIds.length <= 200) {
+              parts.push(`id.in.(${specIds.join(',')})`);
+            }
+            fallbackOrFilter = parts.join(',');
+          }
+        }
       }
 
-      allFilteredCompanies = fetched;
-      for (const fav of favRes.data ?? []) {
-        favoriteIds.add(fav.company_id);
+      const favPromise = user
+        ? supabase
+            .from('favorites')
+            .select('company_id')
+            .eq('user_id', user.id)
+        : Promise.resolve({ data: [] as Array<{ company_id: string }> });
+
+      if (emptyByPrefilter) {
+        const favRes = await favPromise;
+        for (const fav of favRes.data ?? []) {
+          favoriteIds.add(fav.company_id);
+        }
+        totalCount = 0;
+        totalPages = 1;
+        currentPage = 1;
+      } else {
+        const buildFilteredQuery = () => {
+          let q = supabase
+            .from('companies')
+            .select('*, company_specialties(*)', { count: 'exact' });
+
+          if (sortKey === 'moq_asc') {
+            q = q.order('min_order_qty', { ascending: true });
+          } else if (sortKey === 'lead_asc') {
+            q = q.order('lead_time_days', { ascending: true });
+          } else if (sortKey === 'views_desc') {
+            q = q.order('view_count', { ascending: false });
+          } else if (sortKey === 'newest') {
+            q = q.order('created_at', { ascending: false });
+          } else {
+            q = q
+              .order('is_featured', { ascending: false })
+              .order('is_verified', { ascending: false })
+              .order('view_count', { ascending: false });
+          }
+
+          if (typeFilter) q = q.eq('company_type', typeFilter);
+          if (districtFilter) q = q.eq('district', districtFilter);
+          if (maxMoqFilter > 0 && !Number.isNaN(maxMoqFilter)) {
+            q = q.lte('min_order_qty', maxMoqFilter);
+          }
+          if (verifiedOnly) q = q.eq('is_verified', true);
+          if (restrictedIds !== null) q = q.in('id', restrictedIds);
+          if (fallbackOrFilter) q = q.or(fallbackOrFilter);
+
+          return q;
+        };
+
+        if (viewMode === 'map') {
+          const [mapRes, favRes] = await Promise.all([
+            buildFilteredQuery().range(0, 299),
+            favPromise,
+          ]);
+          const fetchedMap =
+            (mapRes.data as CompanyWithSpecialties[] | null) ?? [];
+          totalCount = mapRes.count ?? fetchedMap.length;
+          totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+          currentPage = 1;
+          mapCompanies = fetchedMap;
+          paginatedCompanies = fetchedMap.slice(0, 6);
+          for (const fav of favRes.data ?? []) {
+            favoriteIds.add(fav.company_id);
+          }
+        } else {
+          const offset = (requestedPage - 1) * PAGE_SIZE;
+          const [pageRes, favRes] = await Promise.all([
+            buildFilteredQuery().range(offset, offset + PAGE_SIZE - 1),
+            favPromise,
+          ]);
+
+          totalCount = pageRes.count ?? 0;
+          totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+          currentPage = Math.min(requestedPage, totalPages);
+
+          if (requestedPage > totalPages && totalCount > 0) {
+            const clampedOffset = (currentPage - 1) * PAGE_SIZE;
+            const retryRes = await buildFilteredQuery().range(
+              clampedOffset,
+              clampedOffset + PAGE_SIZE - 1
+            );
+            paginatedCompanies =
+              (retryRes.data as CompanyWithSpecialties[] | null) ?? [];
+          } else {
+            paginatedCompanies =
+              (pageRes.data as CompanyWithSpecialties[] | null) ?? [];
+          }
+
+          for (const fav of favRes.data ?? []) {
+            favoriteIds.add(fav.company_id);
+          }
+        }
       }
     } catch (err) {
       console.error('[KesfetPage] Veri çekme hatası:', err);
@@ -282,16 +384,16 @@ export default async function KesfetPage({ searchParams }: KesfetPageProps) {
         return haystack.includes(queryText);
       });
     }
-    allFilteredCompanies = sortCompanies(list, sortKey);
+    const sorted = sortCompanies(list, sortKey);
+    totalCount = sorted.length;
+    totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+    currentPage = Math.min(requestedPage, totalPages);
+    mapCompanies = sorted;
+    paginatedCompanies = sorted.slice(
+      (currentPage - 1) * PAGE_SIZE,
+      currentPage * PAGE_SIZE
+    );
   }
-
-  const totalCount = allFilteredCompanies.length;
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  const currentPage = Math.min(requestedPage, totalPages);
-  const paginatedCompanies = allFilteredCompanies.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
 
   const activeBadges: string[] = [];
   if (queryText) activeBadges.push(`Arama: "${searchParams.q}"`);
@@ -318,7 +420,7 @@ export default async function KesfetPage({ searchParams }: KesfetPageProps) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5 w-full lg:w-auto">
           <React.Suspense fallback={null}>
             <SortSelect
               options={COMPANY_SORT_OPTIONS}
@@ -327,11 +429,11 @@ export default async function KesfetPage({ searchParams }: KesfetPageProps) {
             />
           </React.Suspense>
 
-          <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+          <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-sm shrink-0">
             <Link
               href={buildKesfetUrl(searchParams, { view: 'list', page: 1 })}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors',
+                'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors',
                 viewMode === 'list'
                   ? 'bg-brand-primary text-white shadow-sm'
                   : 'text-slate-600 hover:text-brand-navy'
@@ -343,14 +445,15 @@ export default async function KesfetPage({ searchParams }: KesfetPageProps) {
             <Link
               href={buildKesfetUrl(searchParams, { view: 'map', page: 1 })}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors',
+                'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors',
                 viewMode === 'map'
                   ? 'bg-brand-primary text-white shadow-sm'
                   : 'text-slate-600 hover:text-brand-navy'
               )}
             >
               <MapIcon className="h-4 w-4" />
-              <span>Merter Haritası</span>
+              <span className="sm:hidden">Harita</span>
+              <span className="hidden sm:inline">Merter Haritası</span>
             </Link>
           </div>
         </div>
@@ -403,8 +506,8 @@ export default async function KesfetPage({ searchParams }: KesfetPageProps) {
           ) : viewMode === 'map' ? (
             <div className="space-y-6">
               <MerterMapLazy
-                companies={allFilteredCompanies}
-                heightClass="h-[540px]"
+                companies={mapCompanies}
+                heightClass="h-[360px] sm:h-[460px] lg:h-[540px]"
               />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {paginatedCompanies.slice(0, 6).map((company) => (

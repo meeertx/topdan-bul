@@ -5,6 +5,7 @@
 
 -- Gerekli eklentiler
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE EXTENSION IF NOT EXISTS "pg_trgm";
 
 -- ==============================================================================
 -- 1. TABLOLAR
@@ -131,6 +132,8 @@ CREATE INDEX IF NOT EXISTS idx_companies_district ON public.companies(district);
 CREATE INDEX IF NOT EXISTS idx_companies_moq ON public.companies(min_order_qty);
 CREATE INDEX IF NOT EXISTS idx_companies_verified_featured ON public.companies(is_verified, is_featured);
 CREATE INDEX IF NOT EXISTS idx_companies_created_at ON public.companies(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_companies_name_trgm ON public.companies USING GIN (name gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_companies_desc_trgm ON public.companies USING GIN (description gin_trgm_ops);
 
 CREATE INDEX IF NOT EXISTS idx_company_specialties_company_id ON public.company_specialties(company_id);
 CREATE INDEX IF NOT EXISTS idx_company_specialties_main_category ON public.company_specialties(main_category);
@@ -628,6 +631,34 @@ CREATE POLICY "storage_authenticated_delete_topdanbul"
     bucket_id IN ('company-images', 'rfq-images')
     AND (owner = auth.uid() OR public.is_admin())
   );
+
+-- 3.7. Ölçeklenebilir tam metin + uzmanlık/kumaş arama RPC'si (500+ firma için)
+CREATE OR REPLACE FUNCTION public.search_company_ids(p_query text)
+RETURNS TABLE(company_id uuid)
+LANGUAGE sql
+STABLE
+SECURITY INVOKER
+AS $$
+  WITH term AS (
+    SELECT '%' || trim(coalesce(p_query, '')) || '%' AS pat
+  )
+  SELECT DISTINCT c.id AS company_id
+  FROM public.companies c
+  LEFT JOIN public.company_specialties cs ON cs.company_id = c.id
+  CROSS JOIN term t
+  WHERE length(trim(coalesce(p_query, ''))) > 0
+    AND (
+      c.name ILIKE t.pat
+      OR coalesce(c.description, '') ILIKE t.pat
+      OR c.district ILIKE t.pat
+      OR coalesce(c.neighborhood, '') ILIKE t.pat
+      OR coalesce(cs.main_category, '') ILIKE t.pat
+      OR array_to_string(coalesce(cs.sub_tags, '{}'), ' ') ILIKE t.pat
+      OR array_to_string(coalesce(cs.fabric_types, '{}'), ' ') ILIKE t.pat
+    );
+$$;
+
+GRANT EXECUTE ON FUNCTION public.search_company_ids(text) TO anon, authenticated, service_role;
 
 -- ==============================================================================
 -- 6. ROL BAZLI TABLO VE FONKSİYON YETKİLERİ (PostgreSQL 17 / Supabase 2026+)

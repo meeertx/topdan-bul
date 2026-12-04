@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ImageLightboxGallery } from '@/components/shared/ImageLightbox';
+import { JsonLd } from '@/components/seo/JsonLd';
 import {
   ArrowLeft,
   Building2,
@@ -27,7 +28,7 @@ import { getCachedAuthUser } from '@/lib/supabase/auth-cache';
 import { getMockSessionProfile } from '@/lib/mock-auth';
 import { MOCK_COMPANIES, MOCK_RFQS } from '@/lib/mock-data';
 import { REQUEST_TYPE_LABEL_MAP } from '@/lib/constants';
-import { formatNumber, formatRelativeDate, formatTRY } from '@/lib/utils';
+import { formatNumber, formatRelativeDate, formatTRY, getAppUrl } from '@/lib/utils';
 import type { RfqOffer, RfqWithMeta } from '@/types/database';
 
 export const dynamic = 'force-dynamic';
@@ -73,9 +74,22 @@ export async function generateMetadata({
 }: TalepDetayProps): Promise<Metadata> {
   const rfq = await getRfqById(params.id);
   if (!rfq) return { title: 'Talep Bulunamadı' };
+  const title = `${rfq.title} — Üretim Talebi`;
+  const description = `${rfq.main_category} kategorisinde ${rfq.quantity} adet/kg talep. ${rfq.fabric_specs ?? ''}`.trim();
+  const canonicalPath = `/talepler/${rfq.id}`;
   return {
-    title: `${rfq.title} — Üretim Talebi`,
-    description: `${rfq.main_category} kategorisinde ${rfq.quantity} adet/kg talep. ${rfq.fabric_specs ?? ''}`,
+    title,
+    description,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      title,
+      description,
+      url: `${getAppUrl()}${canonicalPath}`,
+      type: 'article',
+      locale: 'tr_TR',
+    },
   };
 }
 
@@ -139,9 +153,31 @@ export default async function TalepDetayPage({ params }: TalepDetayProps) {
   const buyerDisplay =
     rfq.buyer?.company_name?.trim() || rfq.buyer?.full_name || 'Marka Sahibi';
 
+  const appUrl = getAppUrl();
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: appUrl },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Açık Talepler',
+        item: `${appUrl}/talepler`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: rfq.title,
+        item: `${appUrl}/talepler/${rfq.id}`,
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-5 flex items-center justify-between">
+      <JsonLd data={breadcrumbSchema} />
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/talepler"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-brand-primary transition-colors"
@@ -195,31 +231,31 @@ export default async function TalepDetayPage({ params }: TalepDetayProps) {
             </div>
 
             {/* Metrik Kutuları */}
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-xl border border-slate-200 bg-brand-bg p-3.5">
+            <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="rounded-xl border border-slate-200 bg-brand-bg p-3.5 min-w-0">
                 <p className="text-[11px] font-semibold uppercase text-slate-500">
                   Talep Miktarı
                 </p>
-                <p className="mt-1 flex items-center gap-1.5 font-display text-lg font-extrabold text-brand-navy">
-                  <Package className="h-4 w-4 text-brand-primary" />
-                  {formatNumber(rfq.quantity)} Adet/Kg
+                <p className="mt-1 flex items-center gap-1.5 font-display text-base sm:text-lg font-extrabold text-brand-navy truncate">
+                  <Package className="h-4 w-4 shrink-0 text-brand-primary" />
+                  <span className="truncate">{formatNumber(rfq.quantity)} Adet/Kg</span>
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-brand-bg p-3.5">
+              <div className="rounded-xl border border-slate-200 bg-brand-bg p-3.5 min-w-0">
                 <p className="text-[11px] font-semibold uppercase text-slate-500">
                   Hedef Birim Fiyat
                 </p>
-                <p className="mt-1 font-display text-lg font-extrabold text-brand-corporate">
+                <p className="mt-1 font-display text-base sm:text-lg font-extrabold text-brand-corporate truncate">
                   {formatTRY(rfq.target_unit_price)}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-brand-bg p-3.5">
+              <div className="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-brand-bg p-3.5 min-w-0">
                 <p className="text-[11px] font-semibold uppercase text-slate-500">
                   Termin Beklentisi
                 </p>
                 <p className="mt-1 flex items-center gap-1.5 font-display text-base font-bold text-brand-navy">
-                  <Clock className="h-4 w-4 text-brand-primary" />
-                  {rfq.deadline_text ?? 'Görüşülür'}
+                  <Clock className="h-4 w-4 shrink-0 text-brand-primary" />
+                  <span className="truncate">{rfq.deadline_text ?? 'Görüşülür'}</span>
                 </p>
               </div>
             </div>

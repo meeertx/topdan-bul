@@ -26,6 +26,7 @@ import { FavoriteButton } from '@/components/company/FavoriteButton';
 import { ClaimCompanyModal } from '@/components/company/ClaimCompanyModal';
 import { ImageLightboxGallery } from '@/components/shared/ImageLightbox';
 import { MerterMapLazy } from '@/components/map/MerterMapLazy';
+import { JsonLd } from '@/components/seo/JsonLd';
 import {
   createServerSupabaseClient,
   isSupabaseConfigured,
@@ -36,8 +37,8 @@ import {
   getMockSessionProfile,
 } from '@/lib/mock-auth';
 import { MOCK_COMPANIES } from '@/lib/mock-data';
-import { COMPANY_TYPES } from '@/lib/constants';
-import { formatNumber } from '@/lib/utils';
+import { COMPANY_TYPES, ISTANBUL_DISTRICTS } from '@/lib/constants';
+import { formatNumber, formatTurkishPhoneTo90, getAppUrl } from '@/lib/utils';
 import type { CompanyWithSpecialties } from '@/types/database';
 
 export const dynamic = 'force-dynamic';
@@ -75,11 +76,34 @@ export async function generateMetadata({
     COMPANY_TYPES.find((t) => t.value === company.company_type)?.label ??
     'Tekstil Üreticisi';
 
+  const title = `${company.name} — ${company.district} ${typeLabel}`;
+  const description =
+    company.description?.slice(0, 155) ??
+    `${company.district} bölgesinde minimum ${company.min_order_qty} adet ile çalışan ${company.name} firma profili, kapasite bilgileri ve doğrudan WhatsApp iletişimi.`;
+  const canonicalPath = `/firma/${company.slug}`;
+
   return {
-    title: `${company.name} — ${company.district} ${typeLabel}`,
-    description:
-      company.description?.slice(0, 155) ??
-      `${company.district} bölgesinde minimum ${company.min_order_qty} adet ile çalışan ${company.name} firma profili, kapasite bilgileri ve doğrudan WhatsApp iletişimi.`,
+    title,
+    description,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      title,
+      description,
+      url: `${getAppUrl()}${canonicalPath}`,
+      type: 'website',
+      locale: 'tr_TR',
+      images: company.cover_image_url
+        ? [{ url: company.cover_image_url, alt: company.name }]
+        : [{ url: '/og-image.png', width: 1200, height: 630, alt: company.name }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [company.cover_image_url ?? '/og-image.png'],
+    },
   };
 }
 
@@ -137,8 +161,84 @@ export default async function FirmaDetayPage({ params }: FirmaDetayProps) {
     new Set(company.company_specialties.flatMap((s) => s.fabric_types))
   );
 
+  const appUrl = getAppUrl();
+  const companyUrl = `${appUrl}/firma/${company.slug}`;
+  const matchedDistrict = ISTANBUL_DISTRICTS.find(
+    (d) => d.name === company.district
+  );
+
+  const localBusinessSchema: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: company.name,
+    url: companyUrl,
+    description:
+      company.description ||
+      `${company.district} bölgesinde faaliyet gösteren ${typeMeta?.label ?? 'tekstil üreticisi'}.`,
+    image: allImages.length > 0 ? allImages : [`${appUrl}/og-image.png`],
+    telephone: `+${formatTurkishPhoneTo90(company.phone_number ?? company.whatsapp_number)}`,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: company.full_address ?? company.neighborhood ?? company.district,
+      addressLocality: company.district,
+      addressRegion: 'İstanbul',
+      addressCountry: 'TR',
+    },
+    ...(company.latitude && company.longitude
+      ? {
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: company.latitude,
+            longitude: company.longitude,
+          },
+        }
+      : {}),
+    ...(company.instagram_handle
+      ? { sameAs: [`https://instagram.com/${company.instagram_handle}`] }
+      : {}),
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: appUrl },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Üreticileri Keşfet',
+        item: `${appUrl}/kesfet`,
+      },
+      ...(matchedDistrict
+        ? [
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: `${matchedDistrict.name} Üreticileri`,
+              item: `${appUrl}/bolge/${matchedDistrict.slug}`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 4,
+              name: company.name,
+              item: companyUrl,
+            },
+          ]
+        : [
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: company.name,
+              item: companyUrl,
+            },
+          ]),
+    ],
+  };
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 pb-36 md:pb-14">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 pb-44 md:pb-14">
+      <JsonLd data={localBusinessSchema} />
+      <JsonLd data={breadcrumbSchema} />
       {/* Geri Dönüş Breadcrumb */}
       <div className="mb-5 flex items-center justify-between gap-4">
         <Link
@@ -205,19 +305,21 @@ export default async function FirmaDetayPage({ params }: FirmaDetayProps) {
             </div>
           </div>
 
-          {/* Masaüstü Hızlı Aksiyonlar */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {/* Masaüstü & Mobil Hızlı Aksiyonlar */}
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 shrink-0 w-full lg:w-auto">
             <WhatsAppButton
               companyId={company.id}
               companyName={company.name}
               phoneNumber={company.whatsapp_number}
               label="WhatsApp ile İletişime Geç"
               size="md"
+              className="col-span-2 w-full sm:w-auto"
             />
             {company.phone_number && (
               <PhoneRevealButton
                 companyId={company.id}
                 phoneNumber={company.phone_number}
+                className="w-full sm:w-auto whitespace-nowrap px-2.5 sm:px-4 text-xs sm:text-sm"
               />
             )}
             <FavoriteButton
@@ -225,6 +327,11 @@ export default async function FirmaDetayPage({ params }: FirmaDetayProps) {
               initialFavorited={isFavorited}
               isAuthenticated={isAuthenticated}
               variant="button"
+              className={
+                company.phone_number
+                  ? 'w-full sm:w-auto whitespace-nowrap px-2.5 sm:px-4 text-xs sm:text-sm'
+                  : 'col-span-2 w-full sm:w-auto whitespace-nowrap px-2.5 sm:px-4 text-xs sm:text-sm'
+              }
             />
           </div>
         </div>
@@ -258,7 +365,7 @@ export default async function FirmaDetayPage({ params }: FirmaDetayProps) {
                 )}
               </div>
             ) : (
-              <div className="flex aspect-[16/9] flex-col items-center justify-center rounded-xl bg-gradient-to-br from-brand-soft to-blue-100 text-brand-corporate">
+              <div className="flex aspect-[16/9] flex-col items-center justify-center rounded-xl bg-gradient-to-br from-brand-soft to-blue-100 p-4 text-center text-brand-corporate">
                 <Building2 className="h-14 w-14 opacity-60" />
                 <p className="mt-2 text-sm font-semibold">
                   {company.name} — {company.district}
@@ -353,7 +460,7 @@ export default async function FirmaDetayPage({ params }: FirmaDetayProps) {
 
             <MerterMapLazy
               companies={[company]}
-              heightClass="h-[340px]"
+              heightClass="h-[260px] sm:h-[340px]"
               singleFocus
             />
           </section>
@@ -376,44 +483,44 @@ export default async function FirmaDetayPage({ params }: FirmaDetayProps) {
             </h2>
 
             <dl className="divide-y divide-slate-100 text-sm">
-              <div className="flex items-center justify-between py-3">
+              <div className="flex items-center justify-between gap-3 py-3">
                 <dt className="flex items-center gap-2 text-slate-500">
-                  <Package className="h-4 w-4 text-brand-primary" />
+                  <Package className="h-4 w-4 shrink-0 text-brand-primary" />
                   Min. Sipariş (MOQ)
                 </dt>
-                <dd className="font-bold text-brand-navy">
+                <dd className="text-right font-bold text-brand-navy">
                   {formatNumber(company.min_order_qty)} Adet
                 </dd>
               </div>
 
-              <div className="flex items-center justify-between py-3">
+              <div className="flex items-center justify-between gap-3 py-3">
                 <dt className="flex items-center gap-2 text-slate-500">
-                  <Factory className="h-4 w-4 text-brand-primary" />
+                  <Factory className="h-4 w-4 shrink-0 text-brand-primary" />
                   Aylık Kapasite
                 </dt>
-                <dd className="font-bold text-brand-navy">
+                <dd className="text-right font-bold text-brand-navy">
                   {company.monthly_capacity
                     ? `${formatNumber(company.monthly_capacity)} Adet/Ay`
                     : 'Görüşülür'}
                 </dd>
               </div>
 
-              <div className="flex items-center justify-between py-3">
+              <div className="flex items-center justify-between gap-3 py-3">
                 <dt className="flex items-center gap-2 text-slate-500">
-                  <Clock className="h-4 w-4 text-brand-primary" />
+                  <Clock className="h-4 w-4 shrink-0 text-brand-primary" />
                   Ortalama Termin
                 </dt>
-                <dd className="font-bold text-brand-navy">
+                <dd className="text-right font-bold text-brand-navy">
                   {company.lead_time_days} Gün
                 </dd>
               </div>
 
-              <div className="flex items-center justify-between py-3">
+              <div className="flex items-center justify-between gap-3 py-3">
                 <dt className="flex items-center gap-2 text-slate-500">
-                  <MapPin className="h-4 w-4 text-brand-primary" />
+                  <MapPin className="h-4 w-4 shrink-0 text-brand-primary" />
                   Bölge
                 </dt>
-                <dd className="font-bold text-brand-corporate">
+                <dd className="text-right font-bold text-brand-corporate">
                   {company.district}
                 </dd>
               </div>
@@ -456,14 +563,14 @@ export default async function FirmaDetayPage({ params }: FirmaDetayProps) {
         </aside>
       </div>
 
-      {/* MOBİL STICKY WHATSAPP BARI (Alt navigasyonun hemen üstünde sabit) */}
-      <div className="fixed bottom-[72px] inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md px-4 py-2.5 shadow-lg md:hidden">
+      {/* MOBİL STICKY WHATSAPP BARI (Alt navigasyonun ortadaki + butonunun üstünde güvenli boşlukla) */}
+      <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-3 right-3 z-30 rounded-2xl border border-slate-200 bg-white/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl md:hidden">
         <div className="flex items-center gap-2.5">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-bold text-brand-navy">
               {company.name}
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="truncate text-[11px] text-slate-500">
               MOQ: {formatNumber(company.min_order_qty)} Adet •{' '}
               {company.lead_time_days} Gün Termin
             </p>
@@ -474,7 +581,7 @@ export default async function FirmaDetayPage({ params }: FirmaDetayProps) {
             phoneNumber={company.whatsapp_number}
             label="WhatsApp"
             size="sm"
-            className="shrink-0 px-4 py-2.5"
+            className="shrink-0 px-3.5 py-2"
           />
         </div>
       </div>

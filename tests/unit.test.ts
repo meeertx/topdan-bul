@@ -23,7 +23,12 @@ import {
   trackInteractionSchema,
   updatePasswordSchema,
 } from '@/lib/validations';
-import { checkRateLimit, clearRateLimitStore } from '@/lib/rate-limit';
+import {
+  checkDistributedRateLimit,
+  checkRateLimit,
+  clearRateLimitStore,
+  isDistributedRateLimitEnabled,
+} from '@/lib/rate-limit';
 import { WelcomeEmail } from '@/emails/WelcomeEmail';
 import { NewRfqNotificationEmail } from '@/emails/NewRfqNotificationEmail';
 import { NewOfferReceivedEmail } from '@/emails/NewOfferReceivedEmail';
@@ -31,12 +36,12 @@ import { OfferAcceptedEmail } from '@/emails/OfferAcceptedEmail';
 
 interface TestCase {
   name: string;
-  fn: () => void;
+  fn: () => void | Promise<void>;
 }
 
 const tests: TestCase[] = [];
 
-function test(name: string, fn: () => void) {
+function test(name: string, fn: () => void | Promise<void>) {
   tests.push({ name, fn });
 }
 
@@ -122,6 +127,9 @@ test('registerSchema: KVKK onayı zorunluluğu ve admin rol reddi', () => {
     accept_terms: true,
   });
   assert.equal(valid.success, true);
+  if (valid.success) {
+    assert.equal(valid.data.marketing_consent, false);
+  }
 });
 
 test('profileUpdateSchema & trackInteractionSchema', () => {
@@ -201,6 +209,30 @@ test('checkRateLimit: pencere limiti ve engelleme', () => {
   clearRateLimitStore();
 });
 
+test('checkDistributedRateLimit: Upstash yokken bellek içi fallback çalışmalı', async () => {
+  clearRateLimitStore();
+  assert.equal(isDistributedRateLimitEnabled(), false);
+  const d1 = await checkDistributedRateLimit({
+    key: 'test:dist',
+    limit: 2,
+    windowMs: 60_000,
+  });
+  const d2 = await checkDistributedRateLimit({
+    key: 'test:dist',
+    limit: 2,
+    windowMs: 60_000,
+  });
+  const d3 = await checkDistributedRateLimit({
+    key: 'test:dist',
+    limit: 2,
+    windowMs: 60_000,
+  });
+  assert.equal(d1.allowed, true);
+  assert.equal(d2.allowed, true);
+  assert.equal(d3.allowed, false);
+  clearRateLimitStore();
+});
+
 test('E-posta şablonları: 4 şablonun tamamı hatasız HTML üretmeli', () => {
   const html1 = renderToStaticMarkup(
     React.createElement(WelcomeEmail, {
@@ -262,22 +294,26 @@ test('E-posta şablonları: 4 şablonun tamamı hatasız HTML üretmeli', () => 
   assert.ok(html4.includes('Nordic Streetwear'));
 });
 
-let passed = 0;
-let failed = 0;
+async function runAllTests() {
+  let passed = 0;
+  let failed = 0;
 
-for (const tc of tests) {
-  try {
-    tc.fn();
-    passed += 1;
-    console.log(`  PASS  ${tc.name}`);
-  } catch (err) {
-    failed += 1;
-    console.error(`  FAIL  ${tc.name}`);
-    console.error(err);
+  for (const tc of tests) {
+    try {
+      await tc.fn();
+      passed += 1;
+      console.log(`  PASS  ${tc.name}`);
+    } catch (err) {
+      failed += 1;
+      console.error(`  FAIL  ${tc.name}`);
+      console.error(err);
+    }
+  }
+
+  console.log(`\nTopdanBul Unit Tests: ${passed} passed, ${failed} failed.`);
+  if (failed > 0) {
+    process.exit(1);
   }
 }
 
-console.log(`\nTopdanBul Unit Tests: ${passed} passed, ${failed} failed.`);
-if (failed > 0) {
-  process.exit(1);
-}
+void runAllTests();

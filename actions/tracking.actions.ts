@@ -8,7 +8,10 @@ import {
   trackInteractionSchema,
   type TrackInteractionInput,
 } from '@/lib/validations';
-import { checkRateLimit, getClientIdentifier } from '@/lib/rate-limit';
+import {
+  checkDistributedRateLimit,
+  getClientIdentifier,
+} from '@/lib/rate-limit';
 import type { ActionResponse } from '@/types/database';
 
 export async function trackInteractionAction(
@@ -26,7 +29,7 @@ export async function trackInteractionAction(
     const clientIp = getClientIdentifier();
 
     // Aynı IP'den aynı firmaya 60 saniye içinde mükerrer tıklama kaydını engelle
-    const dedupe = checkRateLimit({
+    const dedupe = await checkDistributedRateLimit({
       key: `lead:dedupe:${clientIp}:${parsed.data.company_id}:${parsed.data.interaction_type}`,
       limit: 1,
       windowMs: 60 * 1000,
@@ -39,7 +42,7 @@ export async function trackInteractionAction(
     }
 
     // Genel IP bazlı spam koruması (10 dakikada en fazla 30 tıklama)
-    const globalRate = checkRateLimit({
+    const globalRate = await checkDistributedRateLimit({
       key: `lead:global:${clientIp}`,
       limit: 30,
       windowMs: 10 * 60 * 1000,

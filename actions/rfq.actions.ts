@@ -17,14 +17,17 @@ import {
   sendNewOfferReceivedEmail,
   sendOfferAcceptedEmail,
 } from '@/lib/resend';
-import { checkRateLimit, getClientIdentifier } from '@/lib/rate-limit';
+import {
+  checkDistributedRateLimit,
+  getClientIdentifier,
+} from '@/lib/rate-limit';
 import type { ActionResponse, OfferStatus } from '@/types/database';
 
 export async function createRfqAction(
   input: CreateRfqInput
 ): Promise<ActionResponse<{ requestId: string }>> {
   try {
-    const rate = checkRateLimit({
+    const rate = await checkDistributedRateLimit({
       key: `rfq:create:${getClientIdentifier()}`,
       limit: 6,
       windowMs: 60 * 60 * 1000,
@@ -225,7 +228,7 @@ export async function submitOfferAction(
   input: SubmitOfferInput
 ): Promise<ActionResponse<{ offerId: string }>> {
   try {
-    const rate = checkRateLimit({
+    const rate = await checkDistributedRateLimit({
       key: `rfq:offer:${getClientIdentifier()}`,
       limit: 20,
       windowMs: 60 * 60 * 1000,

@@ -37,16 +37,35 @@ export interface RateLimitResult {
   retryAfterSec: number;
 }
 
-/**
- * Sliding/fixed-window in-memory rate limiter for Server Actions & Route Handlers.
- * Multi-instance production deployments can swap the backing store to Upstash Redis
- * while keeping the exact same call-site contract.
- */
-export function checkRateLimit(params: {
+export interface RateLimitParams {
   key: string;
   limit: number;
   windowMs: number;
-}): RateLimitResult {
+}
+
+function getUpstashConfig(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (
+    !url ||
+    !token ||
+    !url.startsWith('https://') ||
+    url.includes('your-upstash') ||
+    token.includes('your-upstash')
+  ) {
+    return null;
+  }
+  return { url: url.replace(/\/+$/, ''), token };
+}
+
+export function isDistributedRateLimitEnabled(): boolean {
+  return getUpstashConfig() !== null;
+}
+
+/**
+ * Yerel bellek içi sabit pencere hız sınırlayıcı (geliştirme ortamı ve Redis fallback).
+ */
+export function checkRateLimit(params: RateLimitParams): RateLimitResult {
   const now = Date.now();
   cleanupExpired(now);
 
@@ -77,6 +96,86 @@ export function checkRateLimit(params: {
     remaining: Math.max(0, params.limit - existing.count),
     retryAfterSec: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
   };
+}
+
+/**
+ * Dağıtık hız sınırlayıcı: UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN
+ * tanımlıysa Vercel Serverless instance'ları arasında ortak Redis sayacı kullanır,
+ * değilse veya ağ erişimi geçici kesilirse otomatik olarak bellek içi sınırlayıcıya düşer.
+ */
+export async function checkDistributedRateLimit(
+  params: RateLimitParams
+): Promise<RateLimitResult> {
+  const upstash = getUpstashConfig();
+  if (!upstash) {
+    return checkRateLimit(params);
+  }
+
+  const redisKey = `topdanbul:rl:${params.key}`;
+
+  try {
+    const response = await fetch(`${upstash.url}/pipeline`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${upstash.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([
+        ['INCR', redisKey],
+        ['PTTL', redisKey],
+      ]),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(2000),
+    });
+
+    if (!response.ok) {
+      return checkRateLimit(params);
+    }
+
+    const results = (await response.json()) as Array<{
+      result?: number;
+      error?: string;
+    }>;
+
+    const count = Number(results[0]?.result ?? 0);
+    let ttlMs = Number(results[1]?.result ?? -1);
+
+    if (!Number.isFinite(count) || count <= 0) {
+      return checkRateLimit(params);
+    }
+
+    // İlk istekte veya TTL atanmamış anahtarda pencere süresini ayarla
+    if (count === 1 || ttlMs <= 0) {
+      ttlMs = params.windowMs;
+      await fetch(`${upstash.url}/pipeline`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${upstash.token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify([['PEXPIRE', redisKey, String(params.windowMs)]]),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(1500),
+      }).catch(() => undefined);
+    }
+
+    const retryAfterSec = Math.max(1, Math.ceil(ttlMs / 1000));
+    if (count > params.limit) {
+      return {
+        allowed: false,
+        remaining: 0,
+        retryAfterSec,
+      };
+    }
+
+    return {
+      allowed: true,
+      remaining: Math.max(0, params.limit - count),
+      retryAfterSec,
+    };
+  } catch {
+    return checkRateLimit(params);
+  }
 }
 
 export function clearRateLimitStore(): void {

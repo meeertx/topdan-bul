@@ -75,7 +75,7 @@ export default function TalepOlusturPage() {
           <div className="rounded-2xl border border-blue-200 bg-brand-soft/70 p-5 space-y-2.5">
             <div className="flex items-center gap-2 text-sm font-bold text-brand-corporate">
               <Clock className="h-4 w-4 text-brand-primary" />
-              <span>Ortalama İlk Teklif: 4 Saat</span>
+              <span>Hızlı Üretici Bildirimi</span>
             </div>
             <p className="text-xs leading-relaxed text-slate-600">
               Talebiniz yayınlandığında ilgili kategorideki kayıtlı üreticilere

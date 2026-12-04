@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   title: 'Hakkımızda',
   description:
     'TopdanBul — İstanbul Merter, Güngören, Zeytinburnu, Laleli ve Osmanbey tekstil ekosistemini dijitalleştiren B2B keşif ve eşleştirme platformu hakkında.',
+  alternates: {
+    canonical: '/hakkimizda',
+  },
 };
 
 const CORE_PILLARS = [
@@ -53,7 +56,7 @@ export default function HakkimizdaPage() {
   return (
     <div className="flex flex-col">
       {/* Üst Kurumsal Hero */}
-      <section className="bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#1D4ED8] text-white py-14 sm:py-18">
+      <section className="bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#1D4ED8] text-white py-12 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-widest text-sky-300">
@@ -82,20 +85,19 @@ export default function HakkimizdaPage() {
               Sokak Sokak Atölye Arama Devrini Kapatıyoruz
             </h2>
             <p className="text-sm sm:text-base leading-relaxed text-slate-600">
-              Türkiye, Avrupa ve Orta Doğu’nun en güçlü hazır giyim üretim
-              merkezlerinden biri olmasına rağmen; yeni bir giyim markası kuran
-              girişimciler, butik sahipleri ve e-ticaret satıcıları hâlâ
-              güvenilir fason atölye, düşük adet çalışan dikimhane veya stok
-              kumaş tedarikçisi bulmak için haftalarca sokak sokak dolaşmak
-              zorunda kalıyor.
+              Türkiye, hazır giyim üretiminde önde gelen merkezlerden biri
+              olmasına rağmen; yeni bir giyim markası kuran girişimciler, butik
+              sahipleri ve e-ticaret satıcıları hâlâ uygun fason atölye, düşük
+              adet çalışan dikimhane veya stok kumaş tedarikçisi bulmak için
+              uzun süre saha araştırması yapmak zorunda kalıyor.
             </p>
             <p className="text-sm sm:text-base leading-relaxed text-slate-600">
               Diğer yanda Merter, Güngören, Zeytinburnu, Laleli ve Osmanbey’de
-              yüksek kaliteli iş çıkaran yüzlerce üretici, dijitalde doğru
-              alıcıya ulaşmakta zorlanıyor. <strong>TopdanBul</strong>, bu iki
-              tarafı şeffaf minimum sipariş adedi (MOQ), uzmanlık kategorisi,
-              interaktif harita ve doğrudan WhatsApp bağlantısıyla tek çatı
-              altında buluşturur.
+              üretim yapan çok sayıda işletme, dijitalde doğru alıcıya ulaşmakta
+              zorlanıyor. <strong>TopdanBul</strong>, bu iki tarafı şeffaf
+              minimum sipariş adedi (MOQ), uzmanlık kategorisi, interaktif
+              harita ve doğrudan WhatsApp bağlantısıyla tek çatı altında
+              buluşturur.
             </p>
           </div>
 
@@ -198,8 +200,8 @@ export default function HakkimizdaPage() {
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {ISTANBUL_DISTRICTS.map((district) => (
               <Link
-                key={district.name}
-                href={`/kesfet?district=${encodeURIComponent(district.name)}`}
+                key={district.slug}
+                href={`/bolge/${district.slug}`}
                 className="group rounded-xl border border-slate-200 bg-brand-bg p-4 transition-all hover:border-brand-primary hover:bg-brand-soft/60"
               >
                 <div className="flex items-center justify-between">
@@ -217,7 +219,7 @@ export default function HakkimizdaPage() {
         </section>
 
         {/* Alt CTA */}
-        <section className="rounded-2xl bg-brand-navy p-8 sm:p-10 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <section className="rounded-2xl bg-brand-navy p-6 sm:p-10 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
             <h2 className="font-display text-xl sm:text-2xl font-bold">
               TopdanBul Ekosistemine Katılın
@@ -227,14 +229,14 @@ export default function HakkimizdaPage() {
               vitrin oluşturun.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 shrink-0 w-full md:w-auto">
             <Link href="/kesfet" className="btn-primary px-6 py-3">
               <Compass className="h-4 w-4" />
               Üreticileri Keşfet
             </Link>
             <Link
               href="/kayit"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-700"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-700"
             >
               <Building2 className="h-4 w-4" />
               Ücretsiz Katıl

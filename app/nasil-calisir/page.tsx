@@ -14,11 +14,15 @@ import {
   ShieldCheck,
   ShoppingBag,
 } from 'lucide-react';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = {
   title: 'Nasıl Çalışır?',
   description:
     'TopdanBul ile giyim markaları ve butikler fason atölyelere, toptancılara ve kumaş tedarikçilerine nasıl komisyonsuz bağlanır? Adım adım çalışma modeli.',
+  alternates: {
+    canonical: '/nasil-calisir',
+  },
 };
 
 const BUYER_STEPS = [
@@ -32,7 +36,7 @@ const BUYER_STEPS = [
     step: '02',
     title: 'Uzman Üreticilerden Teklif Topla',
     description:
-      'Yayınladığınız talep, ilgili kategoride uzmanlaşmış kayıtlı fason atölyelere ve toptancılara anında bildirilir. Birim fiyat ve teslim süresi tekliflerini panelinizde kıyaslayın.',
+      'Yayınladığınız talep, ilgili kategoride kayıtlı fason atölyelere ve toptancılara e-posta ile bildirilir. Birim fiyat ve teslim süresi tekliflerini panelinizde kıyaslayın.',
   },
   {
     step: '03',
@@ -99,10 +103,24 @@ const FAQ_ITEMS = [
 ] as const;
 
 export default function NasilCalisirPage() {
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ_ITEMS.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <div className="flex flex-col">
+      <JsonLd data={faqSchema} />
       {/* Üst Kurumsal Başlık Bandı */}
-      <section className="bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#1D4ED8] text-white py-14 sm:py-18">
+      <section className="bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#1D4ED8] text-white py-12 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-sky-300">
             Sistemin Çalışma Şekli
@@ -224,7 +242,7 @@ export default function NasilCalisirPage() {
             <ShieldCheck className="h-6 w-6 text-brand-primary shrink-0 mt-0.5" />
             <div>
               <h3 className="font-display text-sm font-bold text-brand-corporate">
-                %0 Komisyon Garantisi
+                %0 Komisyon Modeli
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
                 TopdanBul bir pazar yeri komisyoncusu değil, B2B keşif ve
@@ -282,7 +300,7 @@ export default function NasilCalisirPage() {
                   <CheckCircle2 className="h-5 w-5 text-brand-primary shrink-0 mt-0.5" />
                   <span>{faq.question}</span>
                 </h3>
-                <p className="mt-2.5 pl-7 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2.5 pl-0 sm:pl-7 text-sm leading-relaxed text-slate-600">
                   {faq.answer}
                 </p>
               </div>
@@ -291,7 +309,7 @@ export default function NasilCalisirPage() {
         </div>
 
         {/* Alt CTA */}
-        <div className="rounded-2xl bg-brand-navy p-8 sm:p-10 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="rounded-2xl bg-brand-navy p-6 sm:p-10 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
             <h2 className="font-display text-xl sm:text-2xl font-bold">
               Hazırsanız Hemen Başlayalım
@@ -301,14 +319,14 @@ export default function NasilCalisirPage() {
               çıkarın.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 shrink-0 w-full md:w-auto">
             <Link href="/talep-olustur" className="btn-primary px-6 py-3">
               <ClipboardList className="h-4 w-4" />
               Talep Oluştur
             </Link>
             <Link
               href="/kayit"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-700"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-700"
             >
               <Building2 className="h-4 w-4" />
               Üretici Kaydı Aç

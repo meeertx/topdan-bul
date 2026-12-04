@@ -218,7 +218,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/kesfet"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-primary hover:text-brand-primary-hover"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-bold text-brand-primary hover:text-brand-primary-hover"
           >
             Tüm Üreticileri Gör
             <ArrowRight className="h-4 w-4" />
@@ -243,7 +243,7 @@ export default async function HomePage() {
                 Merter ve İstanbul’un Öne Çıkan Üreticileri
               </h2>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 href="/kesfet?view=map"
                 className="btn-secondary text-xs sm:text-sm"
@@ -307,7 +307,7 @@ export default async function HomePage() {
               Son Açılan Üretim & Tedarik Talepleri
             </h2>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link href="/talepler" className="btn-secondary text-xs sm:text-sm">
               Tüm Talepler
             </Link>
@@ -355,8 +355,8 @@ export default async function HomePage() {
                   )}
                 </div>
 
-                <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-4">
+                <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                     <span className="inline-flex items-center gap-1 font-bold text-brand-navy">
                       <Package className="h-3.5 w-3.5 text-brand-primary" />
                       {formatNumber(rfq.quantity)} Adet/Kg
@@ -454,7 +454,7 @@ export default async function HomePage() {
           </div>
 
           {/* Alt Dual CTA Bandı */}
-          <div className="mt-12 rounded-2xl bg-brand-navy p-8 sm:p-10 text-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="mt-12 rounded-2xl bg-brand-navy p-5 sm:p-8 lg:p-10 text-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-2 text-xs font-bold text-sky-300 mb-2">
                 <ShieldCheck className="h-4 w-4" />
@@ -465,7 +465,7 @@ export default async function HomePage() {
               </h3>
               <p className="mt-2 text-sm text-slate-300">
                 Yeni kurulan yerli ve yabancı giyim markalarından doğrudan
-                üretim talepleri alın, kapasitenizi yıl boyu dolu tutun.
+                üretim talepleri alın, yeni B2B iş fırsatlarına ulaşın.
               </p>
               <div className="mt-4 flex flex-wrap gap-4 text-xs text-blue-200">
                 <span className="inline-flex items-center gap-1">
@@ -483,7 +483,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto">
               <Link
                 href="/kayit"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-colors hover:bg-brand-primary-hover"

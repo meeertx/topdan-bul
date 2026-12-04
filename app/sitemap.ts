@@ -4,6 +4,7 @@ import {
   isSupabaseConfigured,
 } from '@/lib/supabase/server';
 import { MOCK_COMPANIES, MOCK_RFQS } from '@/lib/mock-data';
+import { ISTANBUL_DISTRICTS } from '@/lib/constants';
 import { getAppUrl } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/hakkimizda`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/kvkk`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/gizlilik-politikasi`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/cerez-politikasi`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/kullanim-kosullari`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/mesafeli-satis-sozlesmesi`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/on-bilgilendirme-formu`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/iade-politikasi`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/veri-silme-talebi`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    ...ISTANBUL_DISTRICTS.map((d) => ({
+      url: `${baseUrl}/bolge/${d.slug}`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.85,
+    })),
   ];
 
   if (!isSupabaseConfigured()) {

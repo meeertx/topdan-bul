@@ -236,59 +236,111 @@ export const FABRIC_TYPES: readonly string[] = [
 
 export interface DistrictOption {
   name: string;
+  slug: string;
   lat: number;
   lng: number;
   highlight: string;
+  seoTitle: string;
+  seoDescription: string;
+  seoGuide: string;
 }
 
 export const ISTANBUL_DISTRICTS: readonly DistrictOption[] = [
   {
     name: 'Merter',
+    slug: 'merter',
     lat: 41.0082,
     lng: 28.8852,
     highlight: 'Fason, Streetwear & Toptan Merkezi',
+    seoTitle: 'Merter Fason Atölyeleri, Toptancılar ve Tekstil Üreticileri',
+    seoDescription:
+      'İstanbul Merter fason dikim atölyeleri, düşük adetli streetwear üreticileri, hazır giyim toptancıları ve baskı/nakış atölyeleriyle komisyonsuz doğrudan WhatsApp bağlantısı kurun.',
+    seoGuide:
+      'Merter, İstanbul’un ve Türkiye’nin hazır giyim toptan ve fason üretim kalbidir. Özellikle Mehmet Nesih Özmen ve Abdurrahman Nafiz Gürman mahallelerinde oversize t-shirt, 3 iplik hoodie, eşofman takımı ve hazır seri koleksiyon üreten atölyeler yoğunlaşır. TopdanBul üzerinden minimum sipariş adedine (MOQ) ve termin süresine göre filtreleyip Merter tedarikçilerine doğrudan ulaşabilirsiniz.',
   },
   {
     name: 'Güngören',
+    slug: 'gungoren',
     lat: 41.0168,
     lng: 28.8795,
     highlight: 'Büyük Ölçekli Dikim & Denim Atölyeleri',
+    seoTitle: 'Güngören Fason Dikim Atölyeleri ve Denim Üreticileri',
+    seoDescription:
+      'Güngören tekstil fason dikimhaneleri, baggy jean ve dokuma pantolon üreticileri, spor giyim atölyeleri ve yüksek kapasiteli konfeksiyon tesislerini keşfedin.',
+    seoGuide:
+      'Merter’e komşu konumda bulunan Güngören, hem orta ve büyük ölçekli fason dikimhaneleri hem de denim, kargo pantolon ve spor giyim (activewear) atölyeleriyle öne çıkar. Kalıp, kesim, yıkama ve ütü-paket süreçlerini tek çatı altında yürüten Güngören üreticilerini karşılaştırıp doğrudan teklif isteyebilirsiniz.',
   },
   {
     name: 'Zeytinburnu',
+    slug: 'zeytinburnu',
     lat: 40.9945,
     lng: 28.9025,
     highlight: 'Kumaşçılar Çarşısı & Deri Tedarik',
+    seoTitle: 'Zeytinburnu Kumaş Tedarikçileri, Örme & Dokuma Kumaş Depoları',
+    seoDescription:
+      'Zeytinburnu Kumaşçılar Çarşısı’ndaki 24/1 penye süprem, 3 iplik şardonlu, ribana, keten ve poplin stok kumaş tedarikçilerine doğrudan WhatsApp ile ulaşın.',
+    seoGuide:
+      'Zeytinburnu, İstanbul tekstil tedarik zincirinin ana hammadde merkezidir. Telsiz ve Gökalp mahallelerinde yoğunlaşan kumaş depolarında 20/1–30/1 penye süprem, 3 iplik şardonlu/diagona, doğal keten, poplin ve uyumlu ribana çeşitlerini top bazlı veya düşük metrajla tedarik edebilirsiniz.',
   },
   {
     name: 'Laleli',
+    slug: 'laleli',
     lat: 41.0094,
     lng: 28.9562,
     highlight: 'İhracat Toptan & Dış Giyim',
+    seoTitle: 'Laleli Toptan Giyim, Dış Giyim ve İhracat Tedarikçileri',
+    seoDescription:
+      'İstanbul Laleli toptan giyim mağazaları, kaşe kaban, mont, trençkot ve ihracat odaklı seri hazır giyim tedarikçileriyle komisyonsuz bağlantı kurun.',
+    seoGuide:
+      'Laleli, Avrupa, BDT ve Orta Doğu pazarlarına yönelik ihracat toptan giyim ticaretinin başlıca merkezidir. Özellikle dış giyim, kaban, mont ve özel marka etiketli (private label) seri kadın/erkek koleksiyonlarda hızlı stok teslimatı yapan toptancıları TopdanBul rehberinde bulabilirsiniz.',
   },
   {
     name: 'Osmanbey',
+    slug: 'osmanbey',
     lat: 41.0532,
     lng: 28.9881,
     highlight: 'Kadın Giyim, Abiye & Butik Koleksiyon',
+    seoTitle: 'Osmanbey Toptan Kadın Giyim, Abiye ve Butik Tedarikçileri',
+    seoDescription:
+      'Osmanbey Rumeli Caddesi ve çevresindeki kadın giyim toptancıları, blazer ceket, keten takım, abiye ve butik kapsül koleksiyon üreticilerini inceleyin.',
+    seoGuide:
+      'Şişli Osmanbey, butik kadın giyim, takım elbise, blazer ceket, triko ve abiye koleksiyonlarında yüksek tasarım standardıyla tanınır. Düşük seri adetleriyle çalışan Osmanbey toptancılarına doğrudan ulaşarak sezonluk koleksiyonlarınızı oluşturabilirsiniz.',
   },
   {
     name: 'Bayrampaşa',
+    slug: 'bayrampasa',
     lat: 41.0361,
     lng: 28.9114,
     highlight: 'Triko & Örme Üretim Atölyeleri',
+    seoTitle: 'Bayrampaşa Triko ve Örme Tekstil Üretim Atölyeleri',
+    seoDescription:
+      'İstanbul Bayrampaşa triko kazak, hırka, örme giyim ve fason üretim atölyeleriyle doğrudan fiyat ve termin teklifi alın.',
+    seoGuide:
+      'Bayrampaşa, triko makineleri ve örme giyim üretiminde uzmanlaşmış atölyelerin yoğunlaştığı önemli bir İstanbul tekstil merkezidir. Kışlık ve mevsimlik triko koleksiyonları için fason üretim talebi açarak Bayrampaşa atölyelerinden teklif toplayabilirsiniz.',
   },
   {
     name: 'Yenibosna',
+    slug: 'yenibosna',
     lat: 40.9953,
     lng: 28.8286,
     highlight: 'İhracat Fabrikaları & Baskı Parkurları',
+    seoTitle: 'Yenibosna Tekstil Fabrikaları, Fason Üretim ve Baskı Merkezleri',
+    seoDescription:
+      'Yenibosna ihracat odaklı konfeksiyon fabrikaları, emprime baskı, nakış ve yüksek kapasiteli fason üretim partnerlerini keşfedin.',
+    seoGuide:
+      'Yenibosna, büyük ölçekli ihracat konfeksiyon tesisleri, dijital/emprime baskı merkezleri ve yıkama tesisleriyle yüksek adetli üretim ihtiyacı olan markalar için stratejik bir merkezdir.',
   },
   {
     name: 'Bağcılar',
+    slug: 'bagcilar',
     lat: 41.0392,
     lng: 28.8567,
     highlight: 'Yüksek Kapasiteli Fason & Kesimhaneler',
+    seoTitle: 'Bağcılar Fason Dikim Atölyeleri ve Konfeksiyon Kesimhaneleri',
+    seoDescription:
+      'İstanbul Bağcılar fason dikim atölyeleri, yüksek kapasiteli kesimhaneler ve toptan hazır giyim üreticileriyle doğrudan iletişim kurun.',
+    seoGuide:
+      'Bağcılar, özellikle yüksek adetli penye, dokuma ve iş kıyafeti üretiminde hızlı teslimat sağlayan fason atölye ve kesimhaneleriyle İstanbul tekstil üretiminin önemli bir ayağını oluşturur.',
   },
 ] as const;
 

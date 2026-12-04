@@ -6,6 +6,8 @@ import { Navbar, type NavbarUser } from '@/components/layout/Navbar';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { Footer } from '@/components/layout/Footer';
 import { TopProgressBar } from '@/components/shared/TopProgressBar';
+import { CookieConsentBanner } from '@/components/shared/CookieConsentBanner';
+import { JsonLd } from '@/components/seo/JsonLd';
 import {
   getCachedAuthUser,
   getCachedProfile,
@@ -35,6 +37,9 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND.name}`,
   },
   description: BRAND.description,
+  alternates: {
+    canonical: '/',
+  },
   keywords: [
     'Merter fason atölye',
     'İstanbul tekstil üreticisi',
@@ -43,9 +48,20 @@ export const metadata: Metadata = {
     'Zeytinburnu kumaş tedarik',
     'Osmanbey toptan',
     'Güngören tekstil',
+    'Laleli toptan giyim',
     'streetwear üretici',
     'TopdanBul',
   ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   openGraph: {
     type: 'website',
     locale: 'tr_TR',
@@ -53,7 +69,28 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `${BRAND.name} — ${BRAND.slogan}`,
     description: BRAND.description,
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: `${BRAND.name} — İstanbul B2B Tekstil Üretici ve Toptancı Platformu`,
+      },
+    ],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${BRAND.name} — ${BRAND.slogan}`,
+    description: BRAND.description,
+    images: ['/og-image.png'],
+  },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {
@@ -99,6 +136,34 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const user = await getCurrentNavbarUser();
+  const appUrl = getAppUrl();
+
+  const organizationSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: BRAND.name,
+    url: appUrl,
+    logo: `${appUrl}/icon.svg`,
+    email: BRAND.supportEmail,
+    description: BRAND.description,
+    areaServed: {
+      '@type': 'City',
+      name: 'İstanbul',
+    },
+  };
+
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: BRAND.name,
+    url: appUrl,
+    inLanguage: 'tr-TR',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${appUrl}/kesfet?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  };
 
   return (
     <html
@@ -106,6 +171,9 @@ export default async function RootLayout({
       className={`${inter.variable} ${plusJakartaSans.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-brand-bg font-sans text-brand-navy antialiased">
+        <JsonLd data={organizationSchema} />
+        <JsonLd data={websiteSchema} />
+
         <React.Suspense fallback={null}>
           <TopProgressBar />
         </React.Suspense>
@@ -120,6 +188,8 @@ export default async function RootLayout({
           isAuthenticated={Boolean(user)}
           userRole={user?.role ?? null}
         />
+
+        <CookieConsentBanner />
 
         <Toaster
           position="top-right"

@@ -149,30 +149,32 @@ export function SupplierOffersList({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 rounded-xl bg-brand-bg border border-slate-100 p-3.5">
-                <div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-xl bg-brand-bg border border-slate-100 p-3.5">
+                <div className="min-w-0">
                   <p className="text-[10px] font-semibold uppercase text-slate-400">
                     Birim Teklifiniz
                   </p>
-                  <p className="mt-0.5 font-display text-sm sm:text-base font-extrabold text-brand-corporate">
+                  <p className="mt-0.5 font-display text-sm sm:text-base font-extrabold text-brand-corporate truncate">
                     {formatTRY(offer.estimated_unit_price)}
                   </p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[10px] font-semibold uppercase text-slate-400">
                     Toplam Tutar
                   </p>
-                  <p className="mt-0.5 font-display text-sm sm:text-base font-bold text-brand-navy">
+                  <p className="mt-0.5 font-display text-sm sm:text-base font-bold text-brand-navy truncate">
                     {quantity > 0 ? formatTRY(total) : '-'}
                   </p>
                 </div>
-                <div>
+                <div className="col-span-2 sm:col-span-1 min-w-0">
                   <p className="text-[10px] font-semibold uppercase text-slate-400">
                     Teslim &amp; Adet
                   </p>
                   <p className="mt-0.5 flex items-center gap-1 text-xs sm:text-sm font-bold text-slate-700">
                     <Package className="h-3.5 w-3.5 text-brand-primary shrink-0" />
-                    {offer.estimated_days} Gün • {formatNumber(quantity)}
+                    <span className="truncate">
+                      {offer.estimated_days} Gün • {formatNumber(quantity)}
+                    </span>
                   </p>
                 </div>
               </div>

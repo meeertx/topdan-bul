@@ -230,8 +230,8 @@ export default function TaleplerimPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-card">
         <div>
           <h1 className="font-display text-xl sm:text-2xl font-extrabold text-brand-navy flex items-center gap-2">
-            <ClipboardList className="h-6 w-6 text-brand-primary" />
-            Üretim Taleplerim & Gelen Teklifler
+            <ClipboardList className="h-6 w-6 shrink-0 text-brand-primary" />
+            <span>Üretim Taleplerim &amp; Gelen Teklifler</span>
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Yayınladığınız taleplere üreticilerden gelen fiyat ve termin
@@ -398,28 +398,28 @@ export default function TaleplerimPage() {
                               )}
                             </div>
 
-                            <div className="flex items-center gap-4 text-right">
-                              <div>
+                            <div className="grid grid-cols-3 sm:flex sm:items-center gap-2 sm:gap-4 rounded-xl bg-white sm:bg-transparent border border-slate-200/80 sm:border-0 p-2.5 sm:p-0 text-left sm:text-right">
+                              <div className="min-w-0">
                                 <p className="text-[10px] font-semibold uppercase text-slate-400">
                                   Birim Fiyat
                                 </p>
-                                <p className="font-display text-base font-extrabold text-brand-corporate">
+                                <p className="font-display text-sm sm:text-base font-extrabold text-brand-corporate truncate">
                                   {formatTRY(offer.estimated_unit_price)}
                                 </p>
                               </div>
-                              <div>
+                              <div className="min-w-0">
                                 <p className="text-[10px] font-semibold uppercase text-slate-400">
                                   Toplam
                                 </p>
-                                <p className="font-display text-sm font-bold text-brand-navy">
+                                <p className="font-display text-xs sm:text-sm font-bold text-brand-navy truncate">
                                   {formatTRY(totalPrice)}
                                 </p>
                               </div>
-                              <div>
+                              <div className="min-w-0">
                                 <p className="text-[10px] font-semibold uppercase text-slate-400">
                                   Termin
                                 </p>
-                                <p className="font-display text-sm font-bold text-brand-navy">
+                                <p className="font-display text-xs sm:text-sm font-bold text-brand-navy truncate">
                                   {offer.estimated_days} Gün
                                 </p>
                               </div>
@@ -511,7 +511,7 @@ export default function TaleplerimPage() {
           onClick={() => setAcceptTarget(null)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4"
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="font-display text-base font-bold text-brand-navy">
@@ -537,11 +537,11 @@ export default function TaleplerimPage() {
               </span>
             </label>
 
-            <div className="flex items-center justify-end gap-2.5 pt-1">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => setAcceptTarget(null)}
-                className="btn-secondary text-xs sm:text-sm"
+                className="btn-secondary w-full sm:w-auto text-xs sm:text-sm"
               >
                 Vazgeç
               </button>
@@ -555,7 +555,7 @@ export default function TaleplerimPage() {
                     closeOnAccept
                   )
                 }
-                className="btn-primary text-xs sm:text-sm"
+                className="btn-primary w-full sm:w-auto text-xs sm:text-sm"
               >
                 {busyId === acceptTarget.offerId && (
                   <Loader2 className="h-4 w-4 animate-spin" />

@@ -26,9 +26,9 @@ import { createRfqSchema, type CreateRfqInput } from '@/lib/validations';
 import { cn, formatNumber, formatTRY } from '@/lib/utils';
 
 const STEPS = [
-  { id: 1, title: 'Talep Tipi & Kategori' },
-  { id: 2, title: 'Adet, Bütçe & Kumaş' },
-  { id: 3, title: 'Detaylar & Referans Görsel' },
+  { id: 1, title: 'Talep Tipi & Kategori', shortTitle: 'Tip & Kat.' },
+  { id: 2, title: 'Adet, Bütçe & Kumaş', shortTitle: 'Bütçe' },
+  { id: 3, title: 'Detaylar & Referans Görsel', shortTitle: 'Detaylar' },
 ] as const;
 
 export function CreateRfqWizard() {
@@ -126,7 +126,7 @@ export function CreateRfqWizard() {
                 disabled={!isCompleted}
                 onClick={() => isCompleted && setStep(s.id)}
                 className={cn(
-                  'rounded-xl px-3 py-2.5 text-left transition-all duration-200',
+                  'rounded-xl px-2 sm:px-3 py-2 sm:py-2.5 text-center sm:text-left transition-all duration-200',
                   isActive
                     ? 'bg-white shadow-sm'
                     : isCompleted
@@ -134,7 +134,7 @@ export function CreateRfqWizard() {
                     : 'bg-transparent cursor-default'
                 )}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
                   <span
                     className={cn(
                       'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
@@ -153,7 +153,7 @@ export function CreateRfqWizard() {
                   </span>
                   <span
                     className={cn(
-                      'text-xs font-semibold truncate',
+                      'text-[11px] sm:text-xs font-semibold truncate max-w-full',
                       isActive
                         ? 'text-brand-navy font-bold'
                         : isCompleted
@@ -161,7 +161,8 @@ export function CreateRfqWizard() {
                         : 'text-slate-500'
                     )}
                   >
-                    {s.title}
+                    <span className="sm:hidden">{s.shortTitle}</span>
+                    <span className="hidden sm:inline">{s.title}</span>
                   </span>
                 </div>
               </button>
@@ -260,8 +261,8 @@ export function CreateRfqWizard() {
                 className="b2b-input"
               />
               <p className="mt-1 text-xs text-slate-500">
-                Adet, ürün tipi ve önemli kumaş özelliğini başlığa eklemek teklif
-                oranını 2 kat artırır.
+                Adet, ürün tipi ve önemli kumaş özelliğini başlığa eklemek doğru
+                üreticilerden daha net ve hızlı teklif almanızı sağlar.
               </p>
               {errors.title && (
                 <p className="mt-1 text-xs font-medium text-red-600">
@@ -417,7 +418,7 @@ export function CreateRfqWizard() {
         )}
 
         {/* Navigasyon Butonları */}
-        <div className="flex items-center justify-between gap-3 pt-4 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
           {step > 1 ? (
             <button
               type="button"
@@ -444,7 +445,7 @@ export function CreateRfqWizard() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn-primary px-6 py-3"
+              className="btn-primary flex-1 sm:flex-initial px-4 sm:px-6 py-3 text-xs sm:text-sm"
             >
               {isSubmitting ? (
                 <>

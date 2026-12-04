@@ -63,25 +63,25 @@ export function RfqCard({ rfq, className }: RfqCardProps) {
         )}
 
         {/* Sayısal Metrik Kutuları */}
-        <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-brand-bg border border-slate-100 p-3">
-          <div>
+        <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 rounded-xl bg-brand-bg border border-slate-100 p-3">
+          <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase text-slate-400">
               Miktar
             </p>
             <p className="mt-0.5 flex items-center gap-1 text-xs sm:text-sm font-bold text-brand-navy">
               <Package className="h-3.5 w-3.5 text-brand-primary shrink-0" />
-              {formatNumber(rfq.quantity)}
+              <span className="truncate">{formatNumber(rfq.quantity)}</span>
             </p>
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase text-slate-400">
               Hedef Fiyat
             </p>
-            <p className="mt-0.5 text-xs sm:text-sm font-bold text-brand-corporate">
+            <p className="mt-0.5 text-xs sm:text-sm font-bold text-brand-corporate truncate">
               {formatTRY(rfq.target_unit_price)}
             </p>
           </div>
-          <div>
+          <div className="col-span-2 sm:col-span-1 min-w-0">
             <p className="text-[10px] font-semibold uppercase text-slate-400">
               Termin
             </p>

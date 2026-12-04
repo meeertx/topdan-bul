@@ -25,6 +25,9 @@ export const metadata: Metadata = {
   title: 'Açık Üretim Talepleri Pazarı (RFQ)',
   description:
     'Giyim markaları ve butiklerin açtığı güncel fason üretim, hazır toptan ve kumaş tedarik taleplerini inceleyin, doğrudan fiyat teklifi verin.',
+  alternates: {
+    canonical: '/talepler',
+  },
 };
 
 interface TaleplerPageProps {
@@ -277,8 +280,8 @@ export default async function TaleplerPage({ searchParams }: TaleplerPageProps) 
         {sortKey !== 'newest' && (
           <input type="hidden" name="sort" value={sortKey} />
         )}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-          <div className="relative sm:col-span-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="relative sm:col-span-2 lg:col-span-5">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               id="rfq-q"
@@ -291,7 +294,7 @@ export default async function TaleplerPage({ searchParams }: TaleplerPageProps) 
             />
           </div>
 
-          <div className="sm:col-span-3">
+          <div className="sm:col-span-1 lg:col-span-3">
             <select
               id="rfq-type"
               name="type"
@@ -308,7 +311,7 @@ export default async function TaleplerPage({ searchParams }: TaleplerPageProps) 
             </select>
           </div>
 
-          <div className="sm:col-span-3">
+          <div className="sm:col-span-1 lg:col-span-3">
             <select
               id="rfq-category"
               name="category"
@@ -325,7 +328,7 @@ export default async function TaleplerPage({ searchParams }: TaleplerPageProps) 
             </select>
           </div>
 
-          <div className="sm:col-span-1">
+          <div className="sm:col-span-2 lg:col-span-1">
             <button
               type="submit"
               aria-label="Talepleri filtrele"
@@ -333,7 +336,7 @@ export default async function TaleplerPage({ searchParams }: TaleplerPageProps) 
               className="btn-primary w-full h-full"
             >
               <Filter className="h-4 w-4" />
-              <span className="sm:hidden">Filtrele</span>
+              <span className="lg:hidden">Filtrele</span>
             </button>
           </div>
         </div>

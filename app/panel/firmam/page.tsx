@@ -790,7 +790,7 @@ export default function FirmamPage() {
 
             {/* ==================== SEKME 3: UZMANLIK & KUMAŞLAR ==================== */}
             <div className={cn('space-y-5', activeTab !== 'uzmanlik' && 'hidden')}>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-display text-base font-bold text-brand-navy">
                     Ürün Gruplarınız &amp; Çalıştığınız Kumaşlar
@@ -837,7 +837,7 @@ export default function FirmamPage() {
                               shouldValidate: true,
                             });
                           }}
-                          className="b2b-input max-w-sm"
+                          className="b2b-input min-w-0 flex-1 sm:max-w-sm"
                         >
                           {MAIN_CATEGORIES.map((c) => (
                             <option key={c.slug} value={c.name}>
@@ -850,7 +850,7 @@ export default function FirmamPage() {
                           <button
                             type="button"
                             onClick={() => removeSpecialtyBlock(idx)}
-                            className="rounded-lg p-2 text-red-600 hover:bg-red-50"
+                            className="shrink-0 rounded-lg p-2 text-red-600 hover:bg-red-50"
                             aria-label="Kategoriyi kaldır"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -928,8 +928,8 @@ export default function FirmamPage() {
                   Atölye &amp; Örnek Ürün Fotoğrafları
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Fotoğraflı firmalar ortalama 4 kat daha fazla WhatsApp mesajı
-                  alır.
+                  Atölye, makine parkuru ve örnek iş fotoğrafları alıcı
+                  markaların güvenini ve iletişim kurma oranını artırır.
                 </p>
               </div>
 
@@ -1013,7 +1013,7 @@ export default function FirmamPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-primary px-6 py-2.5 text-sm"
+                className="btn-primary w-full sm:w-auto px-6 py-2.5 text-sm"
               >
                 {isSubmitting ? (
                   <>
@@ -1074,9 +1074,9 @@ export default function FirmamPage() {
             </div>
 
             <div className="p-4 space-y-3">
-              <div className="flex items-center gap-1 text-xs font-semibold text-brand-corporate">
-                <MapPin className="h-3.5 w-3.5 text-brand-primary" />
-                <span>
+              <div className="flex items-center gap-1 text-xs font-semibold text-brand-corporate min-w-0">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-primary" />
+                <span className="truncate">
                   {watched.district}
                   {watched.neighborhood ? `, ${watched.neighborhood}` : ''}
                 </span>

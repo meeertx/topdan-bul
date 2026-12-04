@@ -75,7 +75,7 @@ export function ClaimCompanyModal({
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4"
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -164,15 +164,15 @@ export function ClaimCompanyModal({
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-1">
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    className="btn-secondary text-xs"
+                    className="btn-secondary w-full sm:w-auto text-xs"
                   >
                     Vazgeç
                   </button>
-                  <button type="submit" className="btn-primary text-xs">
+                  <button type="submit" className="btn-primary w-full sm:w-auto text-xs">
                     Doğrulama Adımına Geç
                   </button>
                 </div>

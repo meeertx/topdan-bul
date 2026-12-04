@@ -71,26 +71,34 @@ export function ImageLightboxGallery({
 
       {activeIndex !== null && (
         <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4 animate-fade-in"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm p-3 sm:p-4 animate-fade-in"
           role="dialog"
           aria-modal="true"
           aria-label="Görsel Önizleme"
           onClick={() => setActiveIndex(null)}
         >
           <div
-            className="relative flex w-full max-w-4xl items-center justify-center"
+            className="mb-3 flex w-full max-w-4xl items-center justify-between gap-3"
             onClick={(e) => e.stopPropagation()}
           >
+            <p className="truncate text-xs font-semibold text-slate-300">
+              {activeIndex + 1} / {images.length} — {altPrefix}
+            </p>
             <button
               type="button"
               onClick={() => setActiveIndex(null)}
               aria-label="Kapat"
-              className="absolute -top-12 right-0 inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25"
             >
               <X className="h-4 w-4" />
               Kapat
             </button>
+          </div>
 
+          <div
+            className="relative flex w-full max-w-4xl items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
             {images.length > 1 && (
               <button
                 type="button"
@@ -106,12 +114,12 @@ export function ImageLightboxGallery({
               </button>
             )}
 
-            <div className="relative h-[68vh] w-full overflow-hidden rounded-2xl bg-slate-900">
+            <div className="relative h-[62dvh] sm:h-[72dvh] w-full overflow-hidden rounded-2xl bg-slate-900">
               <Image
                 src={images[activeIndex]}
                 alt={`${altPrefix} ${activeIndex + 1}`}
                 fill
-                sizes="90vw"
+                sizes="92vw"
                 className="object-contain"
                 priority
               />
@@ -130,10 +138,6 @@ export function ImageLightboxGallery({
               </button>
             )}
           </div>
-
-          <p className="mt-3 text-xs font-semibold text-slate-300">
-            {activeIndex + 1} / {images.length} — {altPrefix}
-          </p>
         </div>
       )}
     </>

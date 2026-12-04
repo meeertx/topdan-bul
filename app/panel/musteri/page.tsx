@@ -14,6 +14,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { updateProfileAction } from '@/actions/auth.actions';
+import { DeleteAccountSection } from '@/components/shared/DeleteAccountSection';
 import {
   createServerSupabaseClient,
   isSupabaseConfigured,
@@ -383,6 +384,8 @@ export default async function MusteriPanelPage({
           </div>
         </form>
       </section>
+
+      <DeleteAccountSection />
     </div>
   );
 }
